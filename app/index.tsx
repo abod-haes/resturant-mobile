@@ -1,9 +1,8 @@
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
-import { Tabs } from "heroui-native/tabs";
 import { Bell, UserRound, Store } from "lucide-react-native";
 import { useAppTheme, spacing, radius, typeScale } from "../src/shared/config/theme";
-import { View, Text, Image, StyleSheet } from "react-native";
+import { View, Text, Image, Pressable, StyleSheet } from "react-native";
 import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
 import { AccountScreen, useSession } from "../src/features/auth";
 import { EmployeeHomeScreen } from "../src/features/calls";
@@ -40,25 +39,25 @@ function EmployeeTabs() {
   const { colors, typography } = useAppTheme();
   return (
     <AppScreen>
-      <Tabs value={tab} onValueChange={(next) => { if (next === "notifications" || next === "account") setTab(next); }} variant="primary" style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
         <RestaurantHeader />
         <Animated.View key={tab} entering={FadeIn.duration(180).reduceMotion(ReduceMotion.System)} style={{ flex: 1 }}>
           {tab === "notifications" ? <EmployeeHomeScreen onOpenSettings={() => setTab("account")} /> : <AccountScreen onChangePassword={() => router.push("/change-password")} />}
         </Animated.View>
-        <Tabs.List background={null} className="bg-transparent border-0" style={[shellStyles.tabs, { borderTopColor: colors.border }]}>
-          {tabs.map(({ value, label, Icon }) => (
-            <Tabs.Trigger key={value} value={value} accessibilityLabel={label} style={shellStyles.tab}>
-              {({ isSelected }) => (
-                <>
-                  <Icon size={23} strokeWidth={1.8} color={isSelected ? colors.primary : colors.muted} />
-                  <Tabs.Label style={{ color: isSelected ? colors.primary : colors.muted, fontSize: typeScale.body, ...typography.semibold }}>{label}</Tabs.Label>
-                  <View style={[shellStyles.indicator, { backgroundColor: isSelected ? colors.button : "transparent" }]} />
-                </>
-              )}
-            </Tabs.Trigger>
-          ))}
-        </Tabs.List>
-      </Tabs>
+        <View accessibilityRole="tablist" style={[shellStyles.tabs, { borderTopColor: colors.border }]}>
+          {tabs.map(({ value, label, Icon }) => {
+            const selected = tab === value;
+            const color = selected ? colors.primary : colors.muted;
+            return (
+              <Pressable key={value} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected }} onPress={() => setTab(value)} style={shellStyles.tab}>
+                <Icon size={23} strokeWidth={1.8} color={color} />
+                <Text style={[shellStyles.tabLabel, { color, ...typography.semibold }]}>{label}</Text>
+                <View style={[shellStyles.indicator, { backgroundColor: selected ? colors.button : "transparent" }]} />
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
     </AppScreen>
   );
 }
@@ -72,8 +71,8 @@ function RestaurantHeader() {
         {logo && logo !== failed ? <Image source={{ uri: logo }} style={shellStyles.logoImage} resizeMode="contain" onError={() => setFailed(logo)} accessibilityLabel={strings.restaurantLogo} /> : <Store size={26} color={colors.primary} />}
       </View>
       <View style={shellStyles.brandText}>
-        <Text style={{ color: colors.text, fontSize: typeScale.sectionTitle, ...typography.bold, textAlign: "right" }}>{identity?.name ?? strings.restaurant}</Text>
-        <Text style={{ color: colors.muted, fontSize: typeScale.caption, ...typography.regular, textAlign: "right" }}>{strings.employeeWorkspace}</Text>
+        <Text style={{ color: colors.text, fontSize: typeScale.brand, lineHeight: 21, ...typography.semibold, textAlign: "right" }}>{identity?.name ?? strings.restaurant}</Text>
+        <Text style={{ color: colors.muted, fontSize: typeScale.caption, lineHeight: 19, ...typography.regular, textAlign: "right" }}>{strings.employeeWorkspace}</Text>
       </View>
     </View>
   );
@@ -85,5 +84,6 @@ const shellStyles = StyleSheet.create({
   brandText: { flex: 1, minWidth: 0 },
   tabs: { direction: "ltr", flexDirection: "row-reverse", borderTopWidth: 1, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, gap: spacing.md, width: "100%", maxWidth: 680, alignSelf: "center" },
   tab: { flex: 1, minHeight: 60, alignItems: "center", justifyContent: "center", gap: spacing.xs, borderRadius: radius.sm, backgroundColor: "transparent" },
+  tabLabel: { fontSize: typeScale.body, lineHeight: 17, includeFontPadding: false },
   indicator: { width: 20, height: 3, borderRadius: 3 },
 });

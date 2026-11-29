@@ -56,12 +56,12 @@ export function AppInput({ label, error, textDirection = "rtl", style, ...inputP
 const createStyles = (typography: import("../config/theme").AppTypography) => StyleSheet.create({
   inputWrap: { position: "relative", direction: "ltr" },
   eye: { position: "absolute", left: 0, top: 0, bottom: 0, width: 48, alignItems: "center", justifyContent: "center" },
-  field: { minWidth: 0, gap: spacing.sm },
-  label: { textAlign: "right", fontSize: typeScale.meta, ...typography.bold },
+  field: { minWidth: 0, gap: 7 },
+  label: { textAlign: "right", fontSize: typeScale.meta, ...typography.semibold },
   input: {
-    minWidth: 0, minHeight: 52, borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    fontSize: typeScale.control, ...typography.regular,
+    minWidth: 0, minHeight: 48, borderWidth: 1,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.md, paddingVertical: spacing.md,
+    fontSize: typeScale.input, ...typography.regular,
   },
 });

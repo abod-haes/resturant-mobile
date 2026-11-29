@@ -49,7 +49,7 @@ export function ShiftPanel({ shift, loading, changing, error, onToggle, onRetry 
           </View>
           <AppButton title={active ? strings.endShift : strings.startShift} variant={active ? "outline" : "primary"}
             icon={<ActionIcon size={17} color={active ? colors.text : colors.onPrimary} />}
-            loading={changing} onPress={onToggle} disabled={shift === undefined || cooldown > 0} />
+            style={styles.action} loading={changing} onPress={onToggle} disabled={shift === undefined || cooldown > 0} />
         </View>
         <AppErrorNotice error={error} context="shift" onRetry={onRetry} onAction={(action) => { if (action === "refresh") onRetry(); }} />
       </>}
@@ -63,9 +63,10 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
   label: { fontSize: typeScale.caption, ...typography.regular, textAlign: "right" },
   status: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.sm },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  state: { fontSize: typeScale.sectionTitle, ...typography.bold, textAlign: "right", flexShrink: 1 },
+  state: { fontSize: typeScale.status, lineHeight: 20, ...typography.semibold, textAlign: "right", flexShrink: 1 },
   icon: { width: 44, height: 44, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
-  body: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md, paddingTop: spacing.md, borderTopWidth: 1 },
+  body: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md, paddingTop: 14, borderTopWidth: 1 },
+  action: { paddingHorizontal: 12, paddingVertical: 10 },
   stacked: { flexDirection: "column", alignItems: "stretch" },
-  time: { fontSize: typeScale.prominent, ...typography.bold, textAlign: "right" },
+  time: { fontSize: typeScale.prominent, lineHeight: 23, ...typography.semibold, textAlign: "right" },
 });

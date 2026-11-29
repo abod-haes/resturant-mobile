@@ -37,7 +37,7 @@ export const strings = {
   login: "تسجيل الدخول",
   logout: "تسجيل الخروج",
   demoUsername: "مثال: waiter.demo",
-  callsTitle: "استدعاءات الطاولات",
+  callsTitle: "الاستدعاءات",
   allCalls: "الكل",
   displayedCallsCount: "الاستدعاءات المعروضة",
   callsMoreLoading: "جاري تحميل الاستدعاءات...",

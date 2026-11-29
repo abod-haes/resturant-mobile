@@ -60,8 +60,8 @@ const createStyles = (typography: import("../config/theme").AppTypography) => St
     minWidth: 0,
     maxWidth: "100%",
     borderRadius: radius.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -71,6 +71,6 @@ const createStyles = (typography: import("../config/theme").AppTypography) => St
   title: {
     fontSize: typeScale.control, ...typography.semibold,
     textAlign: "center", textAlignVertical: "center", includeFontPadding: false,
-    lineHeight: 20, flexShrink: 1,
+    lineHeight: 18, flexShrink: 1,
   },
 });

@@ -72,7 +72,7 @@ export function AccountScreen({ onChangePassword }: { onChangePassword: () => vo
       <View style={styles.backdrop}>
         <View style={styles.dialog}>
           <AppCard style={styles.dialogCard}>
-            <Text accessibilityRole="header" style={[styles.name, {color: colors.text}]}>{strings.logout}</Text>
+            <Text accessibilityRole="header" style={[styles.name, {color: colors.text, fontSize: typeScale.dialogTitle}]}>{strings.logout}</Text>
             <Text style={[styles.label, {color: colors.muted}]}>{strings.logoutConfirm}</Text>
             <AppErrorNotice error={error} />
             <View style={[styles.dialogActions, layout.largeText && styles.dialogActionsStacked]}>
@@ -89,20 +89,20 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
   root: { flex: 1 },
   content: { paddingVertical: spacing.xl, gap: spacing.xl, width: "100%", alignSelf: "center" },
   heading: { gap: spacing.xs },
-  title: { fontSize: typeScale.title, ...typography.bold, textAlign: "right" },
-  profile: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md, padding: spacing.lg },
+  title: { fontSize: typeScale.title, lineHeight: 24, ...typography.semibold, textAlign: "right" },
+  profile: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: 14, padding: spacing.lg },
   avatar: { width: 54, height: 54, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   details: { flex: 1, minWidth: 0, gap: spacing.xs },
-  name: { fontSize: typeScale.sectionTitle, ...typography.bold, textAlign: "right" },
+  name: { fontSize: typeScale.cardTitle, lineHeight: 21, ...typography.semibold, textAlign: "right" },
   label: { ...typography.regular, fontSize: typeScale.body, textAlign: "right", flexShrink: 1 },
-  group: { gap: spacing.sm },
-  groupTitle: { fontSize: typeScale.body, ...typography.bold, textAlign: "right" },
-  options: { paddingHorizontal: spacing.md, paddingVertical: 0, gap: 0 },
+  group: { gap: 10 },
+  groupTitle: { fontSize: typeScale.brand, ...typography.bold, textAlign: "right" },
+  options: { paddingHorizontal: 14, paddingVertical: 0, gap: 0 },
   row: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.sm, minHeight: 58, paddingVertical: spacing.md, flexWrap: "wrap" },
   rowLabel: { ...typography.semibold, fontSize: typeScale.body, textAlign: "right", flex: 1, minWidth: 0 },
   backdrop: { flex: 1, backgroundColor: "#0009", justifyContent: "center", padding: spacing.lg },
   dialog: { width: "100%", maxWidth: 420, alignSelf: "center" },
-  dialogCard: { padding: spacing.xl, gap: spacing.md },
+  dialogCard: { padding: spacing.xxl, gap: spacing.md },
   dialogActions: { flexDirection: "row-reverse", gap: spacing.sm },
   dialogActionsStacked: { flexDirection: "column" },
   dialogAction: { flexGrow: 1, flexBasis: 0 },
