@@ -70,7 +70,7 @@ export function SignInScreen() {
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{strings.signIn}</Text>
           <Text style={[styles.description, { color: colors.muted }]}>{strings.signInDescription}</Text>
           <View style={styles.form}>
-            <AppInput
+            <AppInput compactLabel
               label={strings.username}
               textDirection="ltr"
               error={fields.username}
@@ -82,7 +82,7 @@ export function SignInScreen() {
               textContentType="username"
               returnKeyType="next"
             />
-            <AppInput
+            <AppInput compactLabel
               label={strings.password}
               textDirection="ltr"
               error={fields.password}
@@ -96,7 +96,7 @@ export function SignInScreen() {
             />
             <AppErrorNotice error={error} context="login" />
             {notice && <Text style={[styles.notice, { color: colors.muted }]}>{notice}</Text>}
-            <AppButton
+            <AppButton compactLabel
               title={cooldown > 0 ? formatFeedback("retryAfter", { seconds: cooldown }) : strings.login}
               onPress={() => void submit()}
               loading={pending}
@@ -117,8 +117,8 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
   },
   authCard: { padding: spacing.xxl, gap: spacing.lg, borderRadius: 16 },
   brand: { alignItems: "center" },
-  title: { textAlign: "center", fontSize: typeScale.hero, lineHeight: 26, ...typography.semibold },
-  description: { textAlign: "center", ...typography.regular, fontSize: typeScale.brand },
+  title: { textAlign: "center", fontSize: typeScale.title, lineHeight: 23, ...typography.semibold },
+  description: { textAlign: "center", ...typography.regular, fontSize: typeScale.body, lineHeight: 18 },
   form: { gap: spacing.lg },
   notice: { ...typography.regular, fontSize: typeScale.meta, textAlign: "right" },
 });

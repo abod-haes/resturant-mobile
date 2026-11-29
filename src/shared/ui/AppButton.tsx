@@ -6,6 +6,7 @@ import { layoutTokens } from "../config/layout";
 
 type Props = {
   title: string;
+  compactLabel?: boolean;
   onPress: () => void;
   variant?: "primary" | "secondary" | "danger" | "outline";
   icon?: ReactNode;
@@ -20,7 +21,7 @@ type Props = {
 
 /** The touch target and label grow with system text settings; never truncate CTAs. */
 export function AppButton({
-  title, onPress, variant = "primary", disabled = false, loading = false,
+  title, onPress, compactLabel = false, variant = "primary", disabled = false, loading = false,
   accessibilityHint, accessibilityLabel, style, testID, foregroundColor, icon,
 }: Props) {
   const { colors, buttonPressed, typography } = useAppTheme();
@@ -49,7 +50,7 @@ export function AppButton({
       ]}
     >
       {loading ? <ActivityIndicator color={foreground} size="small" /> : icon}
-      <Text allowFontScaling style={[styles.title, { color: foreground }]}>{title}</Text>
+      <Text allowFontScaling style={[styles.title, compactLabel && typography.medium, { color: foreground }]}>{title}</Text>
     </Pressable>
   );
 }

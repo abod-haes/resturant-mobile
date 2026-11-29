@@ -66,29 +66,29 @@ export function ChangePasswordScreen() {
           <AppCard style={styles.form}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{strings.changePassword}</Text>
           <Text style={[styles.hint, { color: colors.muted }]}>{user?.mustChangePassword ? strings.changePasswordHint : strings.changePassword}</Text>
-            <AppInput
+            <AppInput compactLabel
               label={strings.currentPassword} textDirection="ltr" error={fields.currentPassword}
               value={currentPassword} onChangeText={(value) => { setCurrentPassword(value); clear("currentPassword"); }}
               secureTextEntry textContentType="password" autoCapitalize="none"
             />
-            <AppInput
+            <AppInput compactLabel
               label={strings.newPassword} textDirection="ltr" error={fields.newPassword}
               value={newPassword} onChangeText={(value) => { setNewPassword(value); clear("newPassword"); }}
               secureTextEntry textContentType="newPassword" autoCapitalize="none"
             />
-            <AppInput
+            <AppInput compactLabel
               label={strings.confirmPassword} textDirection="ltr" error={fields.confirmation}
               value={confirmation} onChangeText={(value) => { setConfirmation(value); clear("confirmation"); }}
               secureTextEntry textContentType="newPassword" autoCapitalize="none"
             />
             <AppErrorNotice error={error} context="change-password" />
-            <AppButton
+            <AppButton compactLabel
               title={cooldown > 0 ? formatFeedback("retryAfter", { seconds: cooldown }) : strings.savePassword}
               onPress={() => void submit()}
               loading={pending}
               disabled={cooldown > 0}
             />
-          {!user?.mustChangePassword && <AppButton title={strings.cancel} variant="secondary" onPress={() => router.replace("/")} />}
+          {!user?.mustChangePassword && <AppButton compactLabel title={strings.cancel} variant="secondary" onPress={() => router.replace("/")} />}
           </AppCard>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -102,6 +102,6 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
     alignSelf: "center", width: "100%",
   },
   form: { gap: spacing.lg, padding: spacing.xxl, borderRadius: 16 },
-  title: { fontSize: typeScale.hero, lineHeight: 26, ...typography.semibold, textAlign: "center" },
+  title: { fontSize: typeScale.title, lineHeight: 23, ...typography.semibold, textAlign: "center" },
   hint: { ...typography.regular, fontSize: typeScale.body, textAlign: "center" },
 });

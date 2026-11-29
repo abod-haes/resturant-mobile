@@ -8,19 +8,20 @@ import { FieldError } from "./FieldError";
 
 type Props = TextInputProps & {
   label: string;
+  compactLabel?: boolean;
   error?: string | null;
   /** Explicit text entry direction; Latin account credentials need LTR carets. */
   textDirection?: "ltr" | "rtl";
 };
 
-export function AppInput({ label, error, textDirection = "rtl", style, ...inputProps }: Props) {
+export function AppInput({ label, error, compactLabel = false, textDirection = "rtl", style, ...inputProps }: Props) {
   const { colors, typography } = useAppTheme();
   const styles = createStyles(typography);
   const [visible, setVisible] = useState(false);
   const password = Boolean(inputProps.secureTextEntry);
   return (
     <View style={styles.field}>
-      <Text allowFontScaling style={[styles.label, { color: colors.text }]}>{label}</Text>
+      <Text allowFontScaling style={[styles.label, compactLabel && typography.medium, { color: colors.text }]}>{label}</Text>
       <View style={styles.inputWrap}>
       <TextInput
         {...inputProps}
