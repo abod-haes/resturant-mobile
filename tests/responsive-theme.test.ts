@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveAppLayout, layoutTokens } from "../src/shared/config/layout";
+import { deriveRestaurantTheme } from "../src/shared/config/restaurant-theme";
 import { colorPalettes } from "../src/shared/config/palettes";
 
 function luminance(color: string): number {
@@ -60,6 +61,18 @@ describe("theme contrast for normal text WCAG AA", () => {
     ];
     for (const [foreground, background] of pairs) {
       expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe("tenant brand fills", () => {
+  it.each(["light", "dark"] as const)("preserves the selected color in %s mode", mode => {
+    const theme = deriveRestaurantTheme({ primaryColor: "#CFBD7B", secondaryColor: "#101010" }, mode);
+    expect(theme.primaryFill).toBe("#CFBD7B");
+    expect(theme.onPrimaryFill).toBe("#000000");
+    expect(theme.secondary).toBe("#101010");
+    for (const fill of [theme.primaryFill, theme.primaryFillHover, theme.primaryFillPressed]) {
+      expect(contrast(theme.onPrimaryFill, fill)).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

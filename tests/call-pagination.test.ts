@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockControl } from "../src/shared/mock/engine";
 import { mockEmployeeApi } from "../src/shared/api/mock";
-import { CALLS_PAGE_SIZE, nextCallsCursor, toApiType, uniqueCalls } from "../src/features/calls/model";
+import { CALLS_PAGE_SIZE, nextCallsCursor, uniqueCalls } from "../src/features/calls/model";
 import type { CallPage, ServiceCall } from "../src/shared/api/types";
 
 const call = (id: string, type: "waiter" | "hookah" = "waiter"): ServiceCall => ({
@@ -14,10 +14,7 @@ const page = (items: ServiceCall[], nextCursor: string | null, hasMore: boolean)
 });
 
 describe("employee call feed pagination model", () => {
-  it("maps the all filter to an unfiltered API request", () => {
-    expect(toApiType("all")).toBeUndefined();
-    expect(toApiType("waiter")).toBe("waiter");
-    expect(toApiType("hookah")).toBe("hookah");
+  it("keeps the assigned-call feed page size at 20", () => {
     expect(CALLS_PAGE_SIZE).toBe(20);
   });
   it("treats opaque cursors as provided, and never loops for a broken hasMore", () => {

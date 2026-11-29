@@ -1,8 +1,8 @@
-/** Restaurant Suite tenant theme contract v1.0.0.
+/** Restaurant Suite tenant theme contract v1.1.0.
  * Framework-independent, deterministic; canonical source: retuarant-dash/packages/ui/src/restaurant-theme.ts.
- * Keep byte-identical mirrors in mobile and customer. No DOM or native dependencies.
+ * Keep byte-identical mirrors in mobile, customer and employee web. No DOM or native dependencies.
  */
-export const THEME_CONTRACT_VERSION = "1.0.0" as const;
+export const THEME_CONTRACT_VERSION = "1.1.0" as const;
 export type ThemeMode = "light" | "dark";
 export type ThemeFont = "cairo" | "system";
 export interface ThemeBranding {
@@ -17,19 +17,20 @@ const HEX = /^#[0-9A-Fa-f]{6}$/;
 function normalize(value: string | null | undefined, fallback: string): string {
   return typeof value === "string" && HEX.test(value) ? value.toUpperCase() : fallback;
 }
-function rgb(hex: string): number[] {
-  return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+function rgb(hex: string): [number, number, number] {
+  return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 }
 function blend(from: string, to: string, amount: number): string {
   const a = rgb(from), b = rgb(to);
-  return "#" + a.map((value, i) => Math.round(value + (b[i] - value) * amount).toString(16).padStart(2, "0")).join("").toUpperCase();
+  return "#" + ([0, 1, 2] as const).map(i => Math.round(a[i] + (b[i] - a[i]) * amount).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 function luminance(hex: string): number {
-  const c = rgb(hex).map(v => {
+  const linear = (v: number) => {
     const s = v / 255;
     return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const [r, g, b] = rgb(hex);
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 }
 /** WCAG relative luminance contrast; inputs are validated six-digit HEX. */
 export function contrastRatio(a: string, b: string): number {
@@ -57,6 +58,11 @@ export function deriveRestaurantTheme(branding?: ThemeBranding | null, mode: The
   const surface = dark ? "#242424" : "#FFFFFF";
   const background = dark ? "#171717" : "#F8F7F5";
   const text = dark ? "#F5F5F5" : "#242424";
+  const primaryFill = primary;
+  const onPrimaryFill = foreground(primaryFill);
+  const fillShade = onPrimaryFill === "#FFFFFF" ? "#000000" : "#FFFFFF";
+  const primaryFillHover = blend(primaryFill, fillShade, 0.08);
+  const primaryFillPressed = blend(primaryFill, fillShade, 0.14);
   const primaryStrong = readable(primary, "#FFFFFF");
   const primaryHover = blend(primaryStrong, "#000000", 0.08);
   const primaryPressed = blend(primaryStrong, "#000000", 0.16);
@@ -66,11 +72,12 @@ export function deriveRestaurantTheme(branding?: ThemeBranding | null, mode: The
   return {
     version: THEME_CONTRACT_VERSION, mode, fontFamily,
     primary, secondary, primaryStrong, primaryHover, primaryPressed, primarySoft,
+    primaryFill, onPrimaryFill, primaryFillHover, primaryFillPressed, fillShade,
     primaryText, onPrimary: "#FFFFFF", onPrimaryRaw: foreground(primary),
     onPrimarySoft: readable(primary, primarySoft),
     secondarySoft, secondaryText: readable(secondary, surface),
     onSecondary: foreground(secondary),
-    sidebar: primaryStrong, sidebarForeground: "#FFFFFF",
+    sidebar: primaryFill, sidebarForeground: onPrimaryFill,
     focus: readable(primary, surface, 3), background, surface, text,
     muted: dark ? "#BFBFBF" : "#616161",
     border: blend(surface, primary, dark ? 0.30 : 0.20),
