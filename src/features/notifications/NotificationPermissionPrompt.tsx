@@ -42,5 +42,5 @@ export function NotificationPermissionPrompt() {
 const createStyles = (typography: import("../../shared/config/theme").AppTypography) => StyleSheet.create({
   panel: { padding: spacing.lg, borderWidth: 1, borderRadius: radius.lg, gap: spacing.md },
   title: { fontSize: typeScale.cardTitle, ...typography.bold, textAlign: "right", includeFontPadding: false },
-  description: { ...typography.regular, fontSize: typeScale.body, lineHeight: 23, textAlign: "right", includeFontPadding: false },
+  description: { ...typography.regular, fontSize: typeScale.body, lineHeight: 21, textAlign: "right", includeFontPadding: false },
 });

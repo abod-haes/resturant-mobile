@@ -114,7 +114,7 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
     width: "100%", gap: spacing.md,
   },
   brand: { alignItems: "center", gap: spacing.sm, marginBottom: spacing.xxl },
-  eyebrow: { textAlign: "center", fontSize: 22, ...typography.bold },
+  eyebrow: { textAlign: "center", fontSize: typeScale.sectionTitle, ...typography.bold },
   title: { textAlign: "center", fontSize: typeScale.hero, ...typography.extraBold },
   description: { textAlign: "center", ...typography.regular, fontSize: typeScale.control, marginBottom: spacing.sm },
   form: { marginTop: spacing.sm, gap: spacing.lg },

@@ -68,6 +68,6 @@ const createStyles = (typography: import("../config/theme").AppTypography) => St
   title: {
     fontSize: typeScale.control, ...typography.bold,
     textAlign: "center", textAlignVertical: "center", includeFontPadding: false,
-    lineHeight: 24, flexShrink: 1,
+    lineHeight: 22, flexShrink: 1,
   },
 });
