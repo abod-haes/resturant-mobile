@@ -14,9 +14,7 @@ import { useSession } from "../auth";
 import { ShiftPanel, useShiftActions } from "../shifts";
 import { CallCard } from "./CallCard";
 import { CallCardsSkeleton } from "./CallCardsSkeleton";
-import { CallsFilter } from "./CallsFilter";
 import { useEmployeeCalls } from "./useEmployeeCalls";
-import type { CallFilter } from "./model";
 import { NotificationPermissionPrompt } from "../notifications";
 
 /** Composition only: server state/actions live in feature hooks, not the screen. */
@@ -25,19 +23,11 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
   const { colors, typography } = useAppTheme();
   const styles = createStyles(typography);
   const layout = useAppLayout();
-  const list = useRef<FlatList<ServiceCall>>(null);
   const hasScrolled = useRef(false);
   const shifts = useShiftActions(user?.id);
   const feed = useEmployeeCalls(user?.id);
-  const { filter, setFilter, refresh: refreshCalls, loadMore } = feed;
+  const { refresh: refreshCalls, loadMore } = feed;
   const { refresh: refreshShift } = shifts;
-
-  const chooseFilter = useCallback((next: CallFilter) => {
-    if (next === filter) return;
-    hasScrolled.current = false;
-    setFilter(next);
-    list.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [filter, setFilter]);
 
   const refresh = useCallback(() => {
     void Promise.all([refreshShift(), refreshCalls()]);
@@ -83,8 +73,6 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
           </Text>
         </View>
       </View>
-      <Text style={[styles.filterTitle, { color: colors.muted }]}>{strings.callsFilterLabel}</Text>
-      <CallsFilter value={feed.filter} onChange={chooseFilter} />
     </View>
   );
 
@@ -124,7 +112,6 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
   return (
     <AppScreen>
       <FlatList
-        ref={list}
         data={feed.calls}
         renderItem={renderCall}
         keyExtractor={keyCall}
@@ -167,7 +154,6 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
   sectionText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: spacing.xs },
   sectionTitle: { fontSize: typeScale.sectionTitle, ...typography.extraBold, textAlign: "right", flexShrink: 1 },
   sectionDescription: { ...typography.regular, fontSize: typeScale.caption, textAlign: "right", flexShrink: 1 },
-  filterTitle: { ...typography.regular, fontSize: typeScale.meta, textAlign: "right" },
   counter: { minWidth: 36, minHeight: 36, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   counterText: { fontSize: typeScale.meta, ...typography.extraBold },
   separator: { height: spacing.md },

@@ -2,20 +2,17 @@ import { useCallback, useMemo, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { employeeApi } from "../../shared/api";
 import { employeeKeys } from "../../shared/api/query-keys";
-import { CALLS_PAGE_SIZE, nextCallsCursor, toApiType, uniqueCalls } from "./model";
-import type { CallFilter } from "./model";
+import { CALLS_PAGE_SIZE, nextCallsCursor, uniqueCalls } from "./model";
 
 export function useEmployeeCalls(employeeId: string | undefined) {
   const client = useQueryClient();
-  const [filter, setFilter] = useState<CallFilter>("all");
   const [manualRefreshing, setManualRefreshing] = useState(false);
   const query = useInfiniteQuery({
-    queryKey: employeeKeys.calls(employeeId, toApiType(filter)),
+    queryKey: employeeKeys.calls(employeeId),
     initialPageParam: null as string | null,
     enabled: Boolean(employeeId),
     queryFn: ({ pageParam, signal }) => employeeApi.listCalls({
       cursor: pageParam,
-      type: toApiType(filter),
       limit: CALLS_PAGE_SIZE,
     }, signal),
     getNextPageParam: nextCallsCursor,
@@ -30,19 +27,16 @@ export function useEmployeeCalls(employeeId: string | undefined) {
     if (!employeeId || manualRefreshing) return;
     setManualRefreshing(true);
     try {
-      // Reset only this type's infinite list; never re-fetch every old page.
-      // Current filter is part of the key, so changing it uses an independent cache.
-      await client.resetQueries({ queryKey: employeeKeys.calls(employeeId, toApiType(filter)), exact: true });
+      // Reset the assigned-call feed; never re-fetch every old page.
+      await client.resetQueries({ queryKey: employeeKeys.calls(employeeId), exact: true });
     } finally {
       setManualRefreshing(false);
     }
-  }, [client, employeeId, filter, manualRefreshing]);
+  }, [client, employeeId, manualRefreshing]);
 
   return {
     query,
     calls,
-    filter,
-    setFilter,
     refreshing: manualRefreshing,
     refresh,
     loadMore,
