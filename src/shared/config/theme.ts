@@ -27,13 +27,13 @@ export function useAppTheme() {
   const t = identity ? deriveRestaurantTheme(identity.branding, dark ? "dark" : "light") : null;
   const colors: AppColors = t ? {
     background: t.background, surface: t.surface, surfaceAlt: t.primarySoft,
-    primary: t.primaryText, primaryPressed: t.primaryPressed, accent: t.secondarySoft,
+    primary: t.primaryText, primaryPressed: t.primaryFillPressed, accent: t.secondarySoft,
     text: t.text, muted: t.muted, border: t.border, danger: t.danger,
     dangerSurface: t.dangerSurface, success: t.success, successSurface: t.successSurface,
-    button: t.primaryStrong, gold: t.secondary, onPrimary: t.onPrimary, input: t.input,
+    button: t.primaryFill, gold: t.secondary, onPrimary: t.onPrimaryFill, input: t.input,
   } : base;
   return { colors, dark, identity, typography: t?.fontFamily === "system" ? systemTypography : cairoTypography, fontFamily: t?.fontFamily ?? "cairo",
-    skeleton: t?.skeleton ?? base.surfaceAlt, buttonPressed: t?.primaryPressed ?? base.primaryPressed };
+    skeleton: t?.skeleton ?? base.surfaceAlt, buttonPressed: t?.primaryFillPressed ?? base.primaryPressed };
 }
 
 /** Loaded once by the root layout; use named static faces rather than synthesized weights. */
