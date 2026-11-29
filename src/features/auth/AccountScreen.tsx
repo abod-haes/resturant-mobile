@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { UserRound, Moon, LogOut } from "lucide-react-native";
-import { View, Text, ScrollView, StyleSheet, Modal, Image } from "react-native";
-import { AppScreen } from "../../shared/ui/AppScreen";
+import { useState } from "react";
+import { UserRound, Moon, LogOut, LockKeyhole, ChevronLeft, BellRing } from "lucide-react-native";
+import { View, Text, ScrollView, StyleSheet, Modal, Pressable, Linking } from "react-native";
+import { useAppLayout } from "../../shared/config/useAppLayout";
 import { AppButton } from "../../shared/ui/AppButton";
 import { AppCard } from "../../shared/ui/AppCard";
 import { AppErrorNotice } from "../../shared/ui/AppErrorNotice";
@@ -11,11 +11,10 @@ import { useSession } from "./SessionProvider";
 
 export function AccountScreen({ onChangePassword }: { onChangePassword: () => void }) {
   const { user, signOut } = useSession();
-  const { colors, dark, identity, typography } = useAppTheme();
+  const { colors, dark, typography } = useAppTheme();
   const styles = createStyles(typography);
-  const logoUrl = identity?.branding.logoUrl;
-  const [failedLogo, setFailedLogo] = useState<string | null>(null);
-  useEffect(() => { setFailedLogo(null); }, [logoUrl, identity?.id]);
+  const layout = useAppLayout();
+  const [settingsError, setSettingsError] = useState(false);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -27,59 +26,84 @@ export function AccountScreen({ onChangePassword }: { onChangePassword: () => vo
     catch (cause) { setError(cause); }
     finally { setPending(false); }
   }
-  return <AppScreen>
-    <ScrollView contentContainerStyle={styles.content}>
-      <View style={[styles.banner, { backgroundColor: colors.button }]}>
-        <Text accessibilityRole="header" style={[styles.bannerTitle, { color: colors.onPrimary }]}>{strings.account}</Text>
+  return <View style={styles.root}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: layout.contentPadding, maxWidth: layout.maxContentWidth }]}>
+      <View style={styles.heading}>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{strings.account}</Text>
+        <Text style={[styles.label, { color: colors.muted }]}>{strings.accountSubtitle}</Text>
       </View>
-      <View style={styles.profile}>
-        <View style={[styles.avatar, { backgroundColor: colors.surfaceAlt }]}>{logoUrl && logoUrl !== failedLogo ? <Image key={logoUrl} accessibilityLabel="شعار المطعم" source={{ uri: logoUrl }} style={styles.logo} resizeMode="contain" onError={() => setFailedLogo(logoUrl)} /> : <UserRound size={36} color={colors.primary} />}</View>
+      <AppCard style={[styles.profile, { borderColor: "transparent" }]}>
+        <View style={[styles.avatar, { backgroundColor: colors.surfaceAlt }]}><UserRound size={24} color={colors.primary} /></View>
         <View style={styles.details}>
           <Text style={[styles.name, { color: colors.text }]}>{user?.name ?? user?.username ?? strings.employee}</Text>
+          {user?.username && user.username !== user.name && <Text style={[styles.label, { color: colors.muted }]}>{user.username}</Text>}
           <Text style={[styles.label, { color: colors.muted }]}>{user?.department === "hookah" ? strings.hookahDepartment : user?.department === "waiter" ? strings.waiterDepartment : strings.employee}</Text>
-          {identity && <Text style={[styles.label, { color: colors.muted }]}>{identity.name}</Text>}
-          {user?.username && <Text style={[styles.label, { color: colors.muted }]}>{user.username}</Text>}
-        </View>
-      </View>
-      <AppCard>
-        <AppButton title={strings.changePassword} variant="secondary" onPress={onChangePassword} />
-        <View style={styles.row}>
-          <Moon color={colors.primary} size={22} />
-          <Text style={[styles.label, { color: colors.text }]}>{strings.appearance}</Text>
-          <Text style={[styles.label, { color: colors.muted }]}>{strings.systemAppearance} · {dark ? strings.darkAppearance : strings.lightAppearance}</Text>
         </View>
       </AppCard>
-      <View style={styles.row}>
-        <LogOut size={22} color={colors.danger} />
-        <View style={styles.details}><AppButton title={strings.logout} variant="danger" onPress={() => { setError(null); setOpen(true); }} /></View>
+      <View style={styles.group}>
+        <Text accessibilityRole="header" style={[styles.groupTitle, { color: colors.muted }]}>{strings.preferences}</Text>
+        <AppCard style={styles.options}>
+          <View style={[styles.row, { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
+            <Moon size={19} color={colors.muted} />
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{strings.appearance}</Text>
+            <Text style={[styles.label, { color: colors.muted }]}>{strings.systemAppearance} · {dark ? strings.darkAppearance : strings.lightAppearance}</Text>
+          </View>
+          <Pressable accessibilityRole="button" onPress={() => { setSettingsError(false); void Linking.openSettings().catch(() => setSettingsError(true)); }} style={styles.row}>
+            <BellRing size={19} color={colors.muted} />
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{strings.notificationSettings}</Text>
+            <ChevronLeft size={18} color={colors.muted} />
+          </Pressable>
+          {settingsError && <Text accessibilityRole="alert" style={[styles.label, { color: colors.danger }]}>{strings.settingsOpenError}</Text>}
+        </AppCard>
       </View>
+      <View style={styles.group}>
+        <Text accessibilityRole="header" style={[styles.groupTitle, { color: colors.muted }]}>{strings.security}</Text>
+        <AppCard style={styles.options}>
+          <Pressable accessibilityRole="button" onPress={onChangePassword} style={styles.row}>
+            <LockKeyhole size={19} color={colors.muted} />
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{strings.changePassword}</Text>
+            <ChevronLeft size={18} color={colors.muted} />
+          </Pressable>
+        </AppCard>
+      </View>
+      <AppButton title={strings.logout} variant="outline" foregroundColor={colors.danger} icon={<LogOut size={19} color={colors.danger} />} onPress={() => { setError(null); setOpen(true); }} />
     </ScrollView>
     <Modal visible={open} transparent animationType="fade" onRequestClose={() => { if (!pending) setOpen(false); }}>
       <View style={styles.backdrop}>
         <View style={styles.dialog}>
-          <AppCard>
+          <AppCard style={styles.dialogCard}>
             <Text accessibilityRole="header" style={[styles.name, {color: colors.text}]}>{strings.logout}</Text>
             <Text style={[styles.label, {color: colors.muted}]}>{strings.logoutConfirm}</Text>
             <AppErrorNotice error={error} />
-            <AppButton title={strings.confirmLogout} loading={pending} onPress={() => void logout()} />
-            <AppButton title={strings.cancel} variant="secondary" disabled={pending} onPress={() => setOpen(false)} />
+            <View style={[styles.dialogActions, layout.largeText && styles.dialogActionsStacked]}>
+              <AppButton title={strings.cancel} variant="secondary" style={styles.dialogAction} disabled={pending} onPress={() => setOpen(false)} />
+              <AppButton title={strings.confirmLogout} variant="danger" style={styles.dialogAction} loading={pending} onPress={() => void logout()} />
+            </View>
           </AppCard>
         </View>
       </View>
     </Modal>
-  </AppScreen>;
+  </View>;
 }
 const createStyles = (typography: import("../../shared/config/theme").AppTypography) => StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.xl, width: "100%", maxWidth: 600, alignSelf: "center" },
-  banner: { minHeight: 64, borderRadius: radius.md, justifyContent: "center", alignItems: "center" },
-  logo: { width: 58, height: 58, borderRadius: 10 },
-  bannerTitle: { fontSize: typeScale.title, ...typography.extraBold },
-  profile: { flexDirection: "row-reverse", alignItems: "center", gap: spacing.lg, paddingVertical: spacing.md },
-  avatar: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center" },
+  root: { flex: 1 },
+  content: { paddingVertical: spacing.xl, gap: spacing.xl, width: "100%", alignSelf: "center" },
+  heading: { gap: spacing.xs },
+  title: { fontSize: typeScale.title, ...typography.bold, textAlign: "right" },
+  profile: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md, padding: spacing.lg },
+  avatar: { width: 54, height: 54, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   details: { flex: 1, minWidth: 0, gap: spacing.xs },
-  name: { fontSize: typeScale.sectionTitle, ...typography.extraBold, textAlign: "right" },
+  name: { fontSize: typeScale.sectionTitle, ...typography.bold, textAlign: "right" },
   label: { ...typography.regular, fontSize: typeScale.body, textAlign: "right", flexShrink: 1 },
-  row: { flexDirection: "row-reverse", alignItems: "center", gap: spacing.md, flexWrap: "wrap" },
-  backdrop: { flex: 1, backgroundColor: "#0009", justifyContent: "center", padding: spacing.xxl },
-  dialog: { width: "100%", maxWidth: 440, alignSelf: "center" },
+  group: { gap: spacing.sm },
+  groupTitle: { fontSize: typeScale.body, ...typography.bold, textAlign: "right" },
+  options: { paddingHorizontal: spacing.md, paddingVertical: 0, gap: 0 },
+  row: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.sm, minHeight: 58, paddingVertical: spacing.md, flexWrap: "wrap" },
+  rowLabel: { ...typography.semibold, fontSize: typeScale.body, textAlign: "right", flex: 1, minWidth: 0 },
+  backdrop: { flex: 1, backgroundColor: "#0009", justifyContent: "center", padding: spacing.lg },
+  dialog: { width: "100%", maxWidth: 420, alignSelf: "center" },
+  dialogCard: { padding: spacing.xl, gap: spacing.md },
+  dialogActions: { flexDirection: "row-reverse", gap: spacing.sm },
+  dialogActionsStacked: { flexDirection: "column" },
+  dialogAction: { flexGrow: 1, flexBasis: 0 },
 });

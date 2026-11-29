@@ -63,9 +63,9 @@ export function ChangePasswordScreen() {
       <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={[styles.content, { padding: layout.formPadding, maxWidth: layout.maxFormWidth }]}
           keyboardShouldPersistTaps="handled">
+          <AppCard style={styles.form}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{strings.changePassword}</Text>
           <Text style={[styles.hint, { color: colors.muted }]}>{user?.mustChangePassword ? strings.changePasswordHint : strings.changePassword}</Text>
-          <AppCard style={styles.form}>
             <AppInput
               label={strings.currentPassword} textDirection="ltr" error={fields.currentPassword}
               value={currentPassword} onChangeText={(value) => { setCurrentPassword(value); clear("currentPassword"); }}
@@ -88,8 +88,8 @@ export function ChangePasswordScreen() {
               loading={pending}
               disabled={cooldown > 0}
             />
-          </AppCard>
           {!user?.mustChangePassword && <AppButton title={strings.cancel} variant="secondary" onPress={() => router.replace("/")} />}
+          </AppCard>
         </ScrollView>
       </KeyboardAvoidingView>
     </AppScreen>
@@ -101,7 +101,7 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
     flexGrow: 1, justifyContent: "center", gap: spacing.lg,
     alignSelf: "center", width: "100%",
   },
-  form: { gap: spacing.lg },
-  title: { fontSize: typeScale.title, ...typography.extraBold, textAlign: "right" },
-  hint: { ...typography.regular, fontSize: typeScale.body, textAlign: "right" },
+  form: { gap: spacing.lg, padding: spacing.xl, borderRadius: 16 },
+  title: { fontSize: typeScale.hero, ...typography.bold, textAlign: "center" },
+  hint: { ...typography.regular, fontSize: typeScale.body, textAlign: "center" },
 });

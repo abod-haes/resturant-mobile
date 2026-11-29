@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View, StyleSheet } from "react-native";
 import { AppScreen } from "../../shared/ui/AppScreen";
+import { AppCard } from "../../shared/ui/AppCard";
 import { AppButton } from "../../shared/ui/AppButton";
 import Svg, { Path, Circle } from "react-native-svg";
 import { AppInput } from "../../shared/ui/AppInput";
@@ -58,13 +59,13 @@ export function SignInScreen() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={[styles.content, { padding: layout.formPadding, maxWidth: layout.maxFormWidth }]}
           keyboardShouldPersistTaps="handled">
+          <AppCard style={styles.authCard}>
           <View style={styles.brand}>
-            <Svg width={108} height={88} viewBox="0 0 108 88" fill="none">
+            <Svg width={76} height={64} viewBox="0 0 108 88" fill="none">
               <Path d="M15 67 C18 38 90 38 93 67 H15 M9 74 H99" stroke={colors.primary} strokeWidth={4} strokeLinecap="round" />
               <Path d="M42 30 C32 18 51 13 42 3 M55 30 C45 18 64 13 55 3 M68 30 C58 18 77 13 68 3" stroke={colors.gold} strokeWidth={3} strokeLinecap="round" />
               <Circle cx={54} cy={37} r={4} stroke={colors.primary} strokeWidth={3} />
             </Svg>
-            <Text style={[styles.eyebrow, { color: colors.text }]}>{strings.appName}</Text>
           </View>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{strings.signIn}</Text>
           <Text style={[styles.description, { color: colors.muted }]}>{strings.signInDescription}</Text>
@@ -102,6 +103,7 @@ export function SignInScreen() {
               disabled={cooldown > 0}
             />
           </View>
+          </AppCard>
         </ScrollView>
       </KeyboardAvoidingView>
     </AppScreen>
@@ -113,9 +115,9 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
     flexGrow: 1, justifyContent: "center", alignSelf: "center",
     width: "100%", gap: spacing.md,
   },
-  brand: { alignItems: "center", gap: spacing.sm, marginBottom: spacing.xxl },
-  eyebrow: { textAlign: "center", fontSize: typeScale.sectionTitle, ...typography.bold },
-  title: { textAlign: "center", fontSize: typeScale.hero, ...typography.extraBold },
+  authCard: { padding: spacing.xl, gap: spacing.lg, borderRadius: 16 },
+  brand: { alignItems: "center" },
+  title: { textAlign: "center", fontSize: typeScale.hero, ...typography.bold },
   description: { textAlign: "center", ...typography.regular, fontSize: typeScale.control, marginBottom: spacing.sm },
   form: { marginTop: spacing.sm, gap: spacing.lg },
   notice: { ...typography.regular, fontSize: typeScale.meta, textAlign: "right" },

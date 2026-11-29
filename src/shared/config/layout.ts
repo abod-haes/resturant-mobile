@@ -3,8 +3,8 @@ export const layoutTokens = {
   compactWidth: 420,
   narrowWidth: 340,
   tabletWidth: 760,
-  maxContentWidth: 760,
-  maxFormWidth: 560,
+  maxContentWidth: 680,
+  maxFormWidth: 420,
   minTouchTarget: 48,
 } as const;
 

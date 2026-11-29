@@ -34,12 +34,16 @@ export function CallCardsSkeleton({ count = 3 }: Props) {
         <AppCard key={item} style={styles.card}>
           <Animated.View style={[styles.placeholderContent, { opacity }]}>
             <View style={styles.header}>
-              <View style={[styles.pill, { backgroundColor: skeleton }]} />
-              <View style={[styles.heading, { backgroundColor: skeleton }]} />
+              <View style={[styles.icon, { backgroundColor: skeleton }]} />
+              <View style={styles.details}>
+                <View style={[styles.heading, { backgroundColor: skeleton }]} />
+                <View style={[styles.line, styles.shortLine, { backgroundColor: skeleton }]} />
+              </View>
             </View>
-            <View style={[styles.line, styles.mediumLine, { backgroundColor: skeleton }]} />
-            <View style={[styles.line, styles.longLine, { backgroundColor: skeleton }]} />
-            <View style={[styles.line, styles.shortLine, { backgroundColor: skeleton }]} />
+            <View style={styles.footer}>
+              <View style={[styles.line, styles.mediumLine, { backgroundColor: skeleton }]} />
+              <View style={[styles.line, styles.shortLine, { backgroundColor: skeleton }]} />
+            </View>
           </Animated.View>
         </AppCard>
       ))}
@@ -49,16 +53,14 @@ export function CallCardsSkeleton({ count = 3 }: Props) {
 
 const styles = StyleSheet.create({
   list: { gap: spacing.md },
-  card: { gap: spacing.sm },
+  card: { gap: spacing.md, borderColor: "transparent", padding: spacing.lg },
   placeholderContent: { gap: spacing.md },
-  header: {
-    flexDirection: "row-reverse", alignItems: "center",
-    justifyContent: "space-between", gap: spacing.md,
-  },
-  pill: { width: 105, height: 34, borderRadius: radius.sm },
-  heading: { width: 112, height: 18, borderRadius: radius.sm },
-  line: { height: 12, borderRadius: radius.sm, alignSelf: "flex-end" },
-  mediumLine: { width: "57%" },
-  longLine: { width: "88%" },
+  header: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md },
+  icon: { width: 48, height: 48, borderRadius: radius.md },
+  details: { flex: 1, gap: spacing.sm, alignItems: "flex-end" },
+  heading: { width: "65%", height: 20, borderRadius: radius.sm },
+  footer: { direction: "ltr", flexDirection: "row-reverse", justifyContent: "space-between", gap: spacing.sm },
+  line: { height: 12, borderRadius: radius.sm },
+  mediumLine: { width: "48%" },
   shortLine: { width: "36%" },
 });

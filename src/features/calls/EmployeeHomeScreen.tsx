@@ -50,7 +50,7 @@ export function EmployeeHomeScreen({ footer, onOpenSettings }: { footer?: ReactN
       <View style={styles.pageHeading}>
         <View style={styles.sectionText}>
           <Text accessibilityRole="header" style={[styles.pageTitle, { color: colors.text }]}>{strings.notifications}</Text>
-          <Text style={[styles.sectionDescription, { color: colors.muted }]}>متابعة استدعاءات الطاولات</Text>
+          <Text style={[styles.sectionDescription, { color: colors.muted }]}>{strings.notificationsSubtitle}</Text>
         </View>
         {onOpenSettings && <Pressable accessibilityRole="button" accessibilityLabel={strings.notificationSettings} onPress={onOpenSettings} style={[styles.settings, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Settings2 size={20} color={colors.primary} />
@@ -66,7 +66,7 @@ export function EmployeeHomeScreen({ footer, onOpenSettings }: { footer?: ReactN
         onRetry={shifts.retry}
       />
       <View style={styles.sectionHeading}>
-        <View style={styles.sectionHeading}>
+        <View style={styles.sectionTitleGroup}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }]}>{strings.callsTitle}</Text>
           {feed.query.data && <View style={[styles.counter, { backgroundColor: colors.surfaceAlt }]}>
             <Text accessibilityLabel={strings.displayedCallsCount + ": " + feed.calls.length}
@@ -158,6 +158,7 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
   pageTitle: { fontSize: typeScale.title, ...typography.bold, textAlign: "right" },
   settings: { width: 48, height: 48, borderWidth: 1, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
   sectionHeading: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.sm },
+  sectionTitleGroup: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", flexWrap: "wrap", flexShrink: 1, gap: spacing.sm },
   sectionText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: spacing.xs },
   sectionTitle: { fontSize: typeScale.sectionTitle, ...typography.bold, textAlign: "right", flexShrink: 1 },
   sectionDescription: { ...typography.regular, fontSize: typeScale.body, textAlign: "right", flexShrink: 1 },

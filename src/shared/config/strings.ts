@@ -6,6 +6,8 @@ export const strings = {
   restaurantLogo: "شعار المطعم",
   employeeWorkspace: "واجهة الموظفين",
   accountSubtitle: "الملف الشخصي والإعدادات",
+  notificationsSubtitle: "متابعة استدعاءات الطاولات",
+  settingsOpenError: "تعذر فتح إعدادات الجهاز.",
   preferences: "التفضيلات",
   security: "الأمان",
   refresh: "تحديث",
