@@ -39,10 +39,10 @@ export function CallCardsSkeleton({ count = 3 }: Props) {
                 <View style={[styles.heading, { backgroundColor: skeleton }]} />
                 <View style={[styles.line, styles.shortLine, { backgroundColor: skeleton }]} />
               </View>
-            </View>
-            <View style={styles.footer}>
-              <View style={[styles.line, styles.mediumLine, { backgroundColor: skeleton }]} />
-              <View style={[styles.line, styles.shortLine, { backgroundColor: skeleton }]} />
+              <View style={styles.time}>
+                <View style={[styles.line, { width: 60, backgroundColor: skeleton }]} />
+                <View style={[styles.line, { width: 48, backgroundColor: skeleton }]} />
+              </View>
             </View>
           </Animated.View>
         </AppCard>
@@ -52,15 +52,14 @@ export function CallCardsSkeleton({ count = 3 }: Props) {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing.md },
-  card: { gap: spacing.md, borderColor: "transparent", padding: spacing.lg },
+  list: { gap: spacing.xs },
+  card: { gap: spacing.sm, borderRadius: radius.sm, padding: spacing.md },
   placeholderContent: { gap: spacing.md },
   header: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md },
-  icon: { width: 48, height: 48, borderRadius: radius.md },
+  icon: { width: 38, height: 38, borderRadius: radius.sm },
   details: { flex: 1, gap: spacing.sm, alignItems: "flex-end" },
   heading: { width: "65%", height: 20, borderRadius: radius.sm },
-  footer: { direction: "ltr", flexDirection: "row-reverse", justifyContent: "space-between", gap: spacing.sm },
+  time: { gap: spacing.xs, alignItems: "flex-end" },
   line: { height: 12, borderRadius: radius.sm },
-  mediumLine: { width: "48%" },
   shortLine: { width: "36%" },
 });

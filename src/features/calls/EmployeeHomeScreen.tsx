@@ -50,7 +50,7 @@ export function EmployeeHomeScreen({ footer, onOpenSettings }: { footer?: ReactN
       <View style={styles.pageHeading}>
         <View style={styles.sectionText}>
           <Text accessibilityRole="header" style={[styles.pageTitle, { color: colors.text }]}>{strings.notifications}</Text>
-          <Text style={[styles.sectionDescription, { color: colors.muted }]}>{strings.notificationsSubtitle}</Text>
+          
         </View>
         {onOpenSettings && <Pressable accessibilityRole="button" accessibilityLabel={strings.notificationSettings} onPress={onOpenSettings} style={[styles.settings, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Settings2 size={20} color={colors.primary} />
@@ -145,30 +145,29 @@ export function EmployeeHomeScreen({ footer, onOpenSettings }: { footer?: ReactN
   );
 }
 function CallSeparator() {
-  return <View style={{ height: spacing.md }} />;
+  return <View style={{ height: spacing.xs }} />;
 }
 const createStyles = (typography: import("../../shared/config/theme").AppTypography) => StyleSheet.create({
   root: { flex: 1 },
   content: {
     width: "100%", minWidth: 0, alignSelf: "center",
-    paddingTop: spacing.xl, paddingBottom: spacing.xl, flexGrow: 1,
+    paddingTop: spacing.md, paddingBottom: spacing.lg, flexGrow: 1,
   },
-  headerSections: { gap: spacing.xxl, paddingBottom: spacing.md },
+  headerSections: { gap: spacing.md, paddingBottom: spacing.sm },
   pageHeading: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md },
   pageTitle: { fontSize: typeScale.title, lineHeight: 24, ...typography.semibold, textAlign: "right" },
   settings: { width: 48, height: 48, borderWidth: 1, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
   sectionHeading: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.sm },
   sectionTitleGroup: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", flexWrap: "wrap", flexShrink: 1, gap: spacing.sm },
   sectionText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: 3 },
-  sectionTitle: { fontSize: typeScale.sectionTitle, lineHeight: 22, ...typography.semibold, textAlign: "right", flexShrink: 1 },
-  sectionDescription: { ...typography.regular, fontSize: typeScale.body, lineHeight: 19, textAlign: "right", flexShrink: 1 },
+  sectionTitle: { fontSize: typeScale.title, lineHeight: 24, ...typography.semibold, textAlign: "right", flexShrink: 1 },
   counter: { minWidth: 26, minHeight: 26, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.sm },
   counterText: { fontSize: typeScale.meta, ...typography.bold },
   refresh: { minHeight: 48, flexDirection: "row-reverse", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.sm },
   refreshText: { fontSize: typeScale.body, ...typography.semibold },
   separator: { height: spacing.md },
   footer: { gap: spacing.md, paddingTop: spacing.lg },
-  empty: { borderRadius: radius.lg, borderWidth: 1, gap: spacing.sm },
+  empty: { borderRadius: radius.sm, borderWidth: 1, gap: spacing.sm },
   emptyTitle: { fontSize: typeScale.cardTitle, ...typography.bold, textAlign: "center" },
   emptyHint: { ...typography.regular, fontSize: typeScale.meta, textAlign: "center" },
 });

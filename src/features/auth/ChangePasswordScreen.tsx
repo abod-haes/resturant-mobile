@@ -101,7 +101,7 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
     flexGrow: 1, justifyContent: "center", gap: spacing.lg,
     alignSelf: "center", width: "100%",
   },
-  form: { gap: spacing.lg, padding: spacing.xxl, borderRadius: 16 },
+  form: { gap: spacing.md, padding: spacing.xl, borderRadius: 8 },
   title: { fontSize: typeScale.title, lineHeight: 23, ...typography.semibold, textAlign: "center" },
   hint: { ...typography.regular, fontSize: typeScale.body, textAlign: "center" },
 });

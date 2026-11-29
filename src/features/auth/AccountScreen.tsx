@@ -43,14 +43,22 @@ export function AccountScreen({ onChangePassword }: { onChangePassword: () => vo
       <View style={styles.group}>
         <Text accessibilityRole="header" style={[styles.groupTitle, { color: colors.muted }]}>{strings.preferences}</Text>
         <AppCard style={styles.options}>
-          <View style={[styles.row, { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
+          <View style={[styles.row, { borderBottomWidth: 0, borderBottomColor: colors.border }]}>
             <Moon size={19} color={colors.muted} />
             <Text style={[styles.rowLabel, { color: colors.text }]}>{strings.appearance}</Text>
             <Text style={[styles.label, { color: colors.muted }]}>{strings.systemAppearance} · {dark ? strings.darkAppearance : strings.lightAppearance}</Text>
           </View>
-          <Pressable accessibilityRole="button" onPress={() => { setSettingsError(false); void Linking.openSettings().catch(() => setSettingsError(true)); }} style={styles.row}>
+        </AppCard>
+      </View>
+      <View style={styles.group}>
+        <Text accessibilityRole="header" style={[styles.groupTitle, { color: colors.muted }]}>{strings.notificationTitle}</Text>
+        <AppCard style={styles.options}>
+          <Pressable accessibilityRole="button" accessibilityHint={strings.notificationDeviceHint} onPress={() => { setSettingsError(false); void Linking.openSettings().catch(() => setSettingsError(true)); }} style={styles.row}>
             <BellRing size={19} color={colors.muted} />
-            <Text style={[styles.rowLabel, { color: colors.text }]}>{strings.notificationSettings}</Text>
+            <View style={styles.rowCopy}>
+              <Text style={[styles.rowLabel, { color: colors.text }]}>{strings.notificationSettings}</Text>
+              <Text style={[styles.label, { color: colors.muted }]}>{strings.notificationDeviceHint}</Text>
+            </View>
             <ChevronLeft size={18} color={colors.muted} />
           </Pressable>
           {settingsError && <Text accessibilityRole="alert" style={[styles.label, { color: colors.danger }]}>{strings.settingsOpenError}</Text>}
@@ -87,18 +95,19 @@ export function AccountScreen({ onChangePassword }: { onChangePassword: () => vo
 }
 const createStyles = (typography: import("../../shared/config/theme").AppTypography) => StyleSheet.create({
   root: { flex: 1 },
-  content: { paddingVertical: spacing.xl, gap: spacing.xl, width: "100%", alignSelf: "center" },
+  content: { paddingVertical: spacing.md, gap: spacing.lg, width: "100%", alignSelf: "center" },
   heading: { gap: spacing.xs },
   title: { fontSize: typeScale.title, lineHeight: 24, ...typography.semibold, textAlign: "right" },
-  profile: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: 14, padding: spacing.lg },
-  avatar: { width: 54, height: 54, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  profile: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: 12, padding: spacing.md, borderRadius: radius.sm },
+  avatar: { width: 44, height: 44, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
   details: { flex: 1, minWidth: 0, gap: spacing.xs },
   name: { fontSize: typeScale.cardTitle, lineHeight: 21, ...typography.semibold, textAlign: "right" },
   label: { ...typography.regular, fontSize: typeScale.body, textAlign: "right", flexShrink: 1 },
   group: { gap: 10 },
   groupTitle: { fontSize: typeScale.brand, ...typography.bold, textAlign: "right" },
-  options: { paddingHorizontal: 14, paddingVertical: 0, gap: 0 },
-  row: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.sm, minHeight: 58, paddingVertical: spacing.md, flexWrap: "wrap" },
+  options: { paddingHorizontal: 12, paddingVertical: 0, gap: 0, borderRadius: radius.sm },
+  row: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.sm, minHeight: 52, paddingVertical: spacing.sm, flexWrap: "wrap" },
+  rowCopy: { flex: 1, minWidth: 0, gap: 3 },
   rowLabel: { ...typography.semibold, fontSize: typeScale.body, textAlign: "right", flex: 1, minWidth: 0 },
   backdrop: { flex: 1, backgroundColor: "#0009", justifyContent: "center", padding: spacing.lg },
   dialog: { width: "100%", maxWidth: 420, alignSelf: "center" },

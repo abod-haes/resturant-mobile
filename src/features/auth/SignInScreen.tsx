@@ -115,10 +115,10 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
     flexGrow: 1, justifyContent: "center", alignSelf: "center",
     width: "100%", gap: spacing.md,
   },
-  authCard: { padding: spacing.xxl, gap: spacing.lg, borderRadius: 16 },
+  authCard: { padding: spacing.xl, gap: spacing.md, borderRadius: 8 },
   brand: { alignItems: "center" },
   title: { textAlign: "center", fontSize: typeScale.title, lineHeight: 23, ...typography.semibold },
   description: { textAlign: "center", ...typography.regular, fontSize: typeScale.body, lineHeight: 18 },
-  form: { gap: spacing.lg },
+  form: { gap: spacing.md },
   notice: { ...typography.regular, fontSize: typeScale.meta, textAlign: "right" },
 });

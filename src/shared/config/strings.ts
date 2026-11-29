@@ -12,6 +12,7 @@ export const strings = {
   security: "الأمان",
   refresh: "تحديث",
   notificationSettings: "إدارة إعدادات الإشعارات",
+  notificationDeviceHint: "الصوت والاهتزاز والأذونات من إعدادات الجهاز",
   shiftStatus: "حالة الدوام",
   shiftActive: "على رأس العمل",
   shiftInactive: "خارج الدوام",

@@ -49,8 +49,8 @@ function EmployeeTabs() {
             const selected = tab === value;
             const color = selected ? colors.primary : colors.muted;
             return (
-              <Pressable key={value} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected }} onPress={() => setTab(value)} style={shellStyles.tab}>
-                <Icon size={23} strokeWidth={1.8} color={color} />
+              <Pressable key={value} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected }} onPress={() => setTab(value)} style={[shellStyles.tab, selected && { backgroundColor: colors.surfaceAlt }]}>
+                <Icon size={21} strokeWidth={1.8} color={color} />
                 <Text style={[shellStyles.tabLabel, { color, ...typography.semibold }]}>{label}</Text>
                 <View style={[shellStyles.indicator, { backgroundColor: selected ? colors.button : "transparent" }]} />
               </Pressable>
@@ -63,6 +63,7 @@ function EmployeeTabs() {
 }
 function RestaurantHeader() {
   const { colors, identity, typography } = useAppTheme();
+  const { user } = useSession();
   const logo = identity?.branding.logoUrl;
   const [failed, setFailed] = useState<string | null>(null);
   return (
@@ -72,18 +73,18 @@ function RestaurantHeader() {
       </View>
       <View style={shellStyles.brandText}>
         <Text style={{ color: colors.text, fontSize: typeScale.brand, lineHeight: 21, ...typography.semibold, textAlign: "right" }}>{identity?.name ?? strings.restaurant}</Text>
-        <Text style={{ color: colors.muted, fontSize: typeScale.caption, lineHeight: 19, ...typography.regular, textAlign: "right" }}>{strings.employeeWorkspace}</Text>
+        <Text style={{ color: colors.muted, fontSize: typeScale.caption, lineHeight: 19, ...typography.regular, textAlign: "right" }}>{user?.department === "hookah" ? strings.hookahDepartment : user?.department === "waiter" ? strings.waiterDepartment : strings.employeeWorkspace}</Text>
       </View>
     </View>
   );
 }
 const shellStyles = StyleSheet.create({
-  header: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: 1, width: "100%", maxWidth: 680, alignSelf: "center" },
-  logo: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  header: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderBottomWidth: 1, width: "100%", maxWidth: 680, alignSelf: "center" },
+  logo: { width: 38, height: 38, alignItems: "center", justifyContent: "center" },
   logoImage: { width: "100%", height: "100%" },
   brandText: { flex: 1, minWidth: 0 },
   tabs: { direction: "ltr", flexDirection: "row-reverse", borderTopWidth: 1, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, gap: spacing.md, width: "100%", maxWidth: 680, alignSelf: "center" },
-  tab: { flex: 1, minHeight: 60, alignItems: "center", justifyContent: "center", gap: spacing.xs, borderRadius: radius.sm, backgroundColor: "transparent" },
+  tab: { flex: 1, minHeight: 52, alignItems: "center", justifyContent: "center", gap: spacing.xs, borderRadius: radius.sm, backgroundColor: "transparent" },
   tabLabel: { fontSize: typeScale.body, lineHeight: 17, includeFontPadding: false },
   indicator: { width: 20, height: 3, borderRadius: 3 },
 });
