@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable, Text, StyleSheet } from "react-native";
+import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import { radius, spacing, typeScale, useAppTheme } from "../config/theme";
 import { layoutTokens } from "../config/layout";
@@ -6,7 +7,8 @@ import { layoutTokens } from "../config/layout";
 type Props = {
   title: string;
   onPress: () => void;
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "danger" | "outline";
+  icon?: ReactNode;
   disabled?: boolean;
   loading?: boolean;
   foregroundColor?: string;
@@ -19,13 +21,13 @@ type Props = {
 /** The touch target and label grow with system text settings; never truncate CTAs. */
 export function AppButton({
   title, onPress, variant = "primary", disabled = false, loading = false,
-  accessibilityHint, accessibilityLabel, style, testID, foregroundColor,
+  accessibilityHint, accessibilityLabel, style, testID, foregroundColor, icon,
 }: Props) {
   const { colors, buttonPressed, typography } = useAppTheme();
   const styles = createStyles(typography);
   const backgroundColor = variant === "primary"
     ? colors.button
-    : variant === "danger" ? colors.dangerSurface : colors.surfaceAlt;
+    : variant === "danger" ? colors.dangerSurface : variant === "outline" ? "transparent" : colors.surfaceAlt;
   const foreground = foregroundColor ?? (variant === "primary"
     ? colors.onPrimary
     : variant === "danger" ? colors.danger : colors.text);
@@ -42,10 +44,11 @@ export function AppButton({
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: pressed && variant === "primary" ? buttonPressed : backgroundColor, opacity: disabled ? 0.45 : pressed && variant !== "primary" ? 0.82 : 1 },
+        variant === "outline" && { borderWidth: 1, borderColor: colors.border },
         style,
       ]}
     >
-      {loading && <ActivityIndicator color={foreground} size="small" />}
+      {loading ? <ActivityIndicator color={foreground} size="small" /> : icon}
       <Text allowFontScaling style={[styles.title, { color: foreground }]}>{title}</Text>
     </Pressable>
   );
@@ -56,7 +59,7 @@ const createStyles = (typography: import("../config/theme").AppTypography) => St
     minHeight: layoutTokens.minTouchTarget + 2,
     minWidth: 0,
     maxWidth: "100%",
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     alignItems: "center",
@@ -66,7 +69,7 @@ const createStyles = (typography: import("../config/theme").AppTypography) => St
     gap: spacing.sm,
   },
   title: {
-    fontSize: typeScale.control, ...typography.bold,
+    fontSize: typeScale.control, ...typography.semibold,
     textAlign: "center", textAlignVertical: "center", includeFontPadding: false,
     lineHeight: 22, flexShrink: 1,
   },

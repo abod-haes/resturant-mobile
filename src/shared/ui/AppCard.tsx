@@ -20,7 +20,7 @@ export function AppCard({ children, style }: PropsWithChildren<{ style?: StylePr
 }
 const styles = StyleSheet.create({
   card: {
-    minWidth: 0, borderRadius: radius.lg, borderWidth: 1,
+    minWidth: 0, borderRadius: radius.md, borderWidth: 1,
     gap: spacing.md,
   },
 });

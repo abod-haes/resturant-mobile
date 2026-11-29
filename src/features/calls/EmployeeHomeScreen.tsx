@@ -1,9 +1,8 @@
-import { BellRing } from "lucide-react-native";
+import { Settings2, RefreshCw } from "lucide-react-native";
 import { useCallback, useRef } from "react";
 import type { ReactNode } from "react";
-import { FlatList, RefreshControl, Text, View, StyleSheet } from "react-native";
+import { FlatList, RefreshControl, Text, View, Pressable, StyleSheet } from "react-native";
 import type { ListRenderItemInfo } from "react-native";
-import { AppScreen } from "../../shared/ui/AppScreen";
 import type { ServiceCall } from "../../shared/api";
 import { strings } from "../../shared/config/strings";
 import { spacing, radius, typeScale, useAppTheme } from "../../shared/config/theme";
@@ -18,7 +17,7 @@ import { useEmployeeCalls } from "./useEmployeeCalls";
 import { NotificationPermissionPrompt } from "../notifications";
 
 /** Composition only: server state/actions live in feature hooks, not the screen. */
-export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
+export function EmployeeHomeScreen({ footer, onOpenSettings }: { footer?: ReactNode; onOpenSettings?: () => void }) {
   const { user } = useSession();
   const { colors, typography } = useAppTheme();
   const styles = createStyles(typography);
@@ -48,9 +47,14 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
 
   const listHeader = (
     <View style={styles.headerSections}>
-      <View style={[styles.banner, { backgroundColor: colors.button }]}>
-        <BellRing size={24} color={colors.onPrimary} />
-        <Text accessibilityRole="header" style={[styles.bannerTitle, { color: colors.onPrimary }]}>{strings.notifications}</Text>
+      <View style={styles.pageHeading}>
+        <View style={styles.sectionText}>
+          <Text accessibilityRole="header" style={[styles.pageTitle, { color: colors.text }]}>{strings.notifications}</Text>
+          <Text style={[styles.sectionDescription, { color: colors.muted }]}>متابعة استدعاءات الطاولات</Text>
+        </View>
+        {onOpenSettings && <Pressable accessibilityRole="button" accessibilityLabel={strings.notificationSettings} onPress={onOpenSettings} style={[styles.settings, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Settings2 size={20} color={colors.primary} />
+        </Pressable>}
       </View>
       <NotificationPermissionPrompt />
       <ShiftPanel
@@ -62,16 +66,17 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
         onRetry={shifts.retry}
       />
       <View style={styles.sectionHeading}>
-        <View style={[styles.counter, { backgroundColor: colors.surfaceAlt }]}>
-          <Text accessibilityLabel={strings.displayedCallsCount + ": " + feed.calls.length}
-            style={[styles.counterText, { color: colors.primary }]}>{feed.calls.length}</Text>
-        </View>
-        <View style={styles.sectionText}>
+        <View style={styles.sectionHeading}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }]}>{strings.callsTitle}</Text>
-          <Text style={[styles.sectionDescription, { color: colors.muted }]}>
-            {strings.displayedCallsCount}: {feed.calls.length} · {strings.callsSubtitle}
-          </Text>
+          {feed.query.data && <View style={[styles.counter, { backgroundColor: colors.surfaceAlt }]}>
+            <Text accessibilityLabel={strings.displayedCallsCount + ": " + feed.calls.length}
+              style={[styles.counterText, { color: colors.primary }]}>{feed.calls.length}</Text>
+          </View>}
         </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={strings.refresh} disabled={feed.query.isFetching || shifts.shift.isRefetching} onPress={refresh} style={styles.refresh}>
+          <RefreshCw size={16} color={colors.primary} />
+          <Text style={[styles.refreshText, { color: colors.primary }]}>{strings.refresh}</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -110,7 +115,7 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
   );
 
   return (
-    <AppScreen>
+    <View style={styles.root}>
       <FlatList
         data={feed.calls}
         renderItem={renderCall}
@@ -136,26 +141,30 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
         keyboardShouldPersistTaps="handled"
         accessibilityLabel={strings.callsTitle}
       />
-    </AppScreen>
+    </View>
   );
 }
 function CallSeparator() {
   return <View style={{ height: spacing.md }} />;
 }
 const createStyles = (typography: import("../../shared/config/theme").AppTypography) => StyleSheet.create({
+  root: { flex: 1 },
   content: {
     width: "100%", minWidth: 0, alignSelf: "center",
-    paddingTop: spacing.md, paddingBottom: spacing.huge, flexGrow: 1,
+    paddingTop: spacing.xl, paddingBottom: spacing.xl, flexGrow: 1,
   },
-  headerSections: { gap: spacing.md, paddingBottom: spacing.md },
-  banner: { minHeight: 64, borderRadius: radius.md, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: spacing.md, padding: spacing.lg },
-  bannerTitle: { fontSize: typeScale.title, ...typography.extraBold },
-  sectionHeading: { flexDirection: "row-reverse", alignItems: "center", flexWrap: "wrap", gap: spacing.md, paddingTop: spacing.md },
+  headerSections: { gap: spacing.xl, paddingBottom: spacing.md },
+  pageHeading: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md },
+  pageTitle: { fontSize: typeScale.title, ...typography.bold, textAlign: "right" },
+  settings: { width: 48, height: 48, borderWidth: 1, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
+  sectionHeading: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.sm },
   sectionText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: spacing.xs },
-  sectionTitle: { fontSize: typeScale.sectionTitle, ...typography.extraBold, textAlign: "right", flexShrink: 1 },
-  sectionDescription: { ...typography.regular, fontSize: typeScale.caption, textAlign: "right", flexShrink: 1 },
-  counter: { minWidth: 36, minHeight: 36, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
-  counterText: { fontSize: typeScale.meta, ...typography.extraBold },
+  sectionTitle: { fontSize: typeScale.sectionTitle, ...typography.bold, textAlign: "right", flexShrink: 1 },
+  sectionDescription: { ...typography.regular, fontSize: typeScale.body, textAlign: "right", flexShrink: 1 },
+  counter: { minWidth: 26, minHeight: 26, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.sm },
+  counterText: { fontSize: typeScale.meta, ...typography.bold },
+  refresh: { minHeight: 48, flexDirection: "row-reverse", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.sm },
+  refreshText: { fontSize: typeScale.body, ...typography.semibold },
   separator: { height: spacing.md },
   footer: { gap: spacing.md, paddingTop: spacing.lg },
   empty: { borderRadius: radius.lg, borderWidth: 1, gap: spacing.sm },

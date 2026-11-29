@@ -1,45 +1,39 @@
 import { View, Text, StyleSheet } from "react-native";
-import { BellRing } from "lucide-react-native";
+import { BellRing, MapPin, Clock3 } from "lucide-react-native";
 import type { ServiceCall } from "../../shared/api";
 import { AppCard } from "../../shared/ui/AppCard";
 import { radius, spacing, typeScale, useAppTheme } from "../../shared/config/theme";
 import { strings } from "../../shared/config/strings";
+import { formatEmployeeDateTime } from "../../shared/config/formatEmployeeDateTime";
 
 export function CallCard({ call }: { call: ServiceCall }) {
   const { colors, typography } = useAppTheme();
   const styles = createStyles(typography);
-  const isHookah = call.type === "hookah";
-  const timestamp = new Date(call.createdAt);
-  const dateLabel = Number.isNaN(timestamp.getTime())
-    ? "—"
-    : timestamp.toLocaleString("ar-SY", { dateStyle: "medium", timeStyle: "short" });
-
+  const date = formatEmployeeDateTime(call.createdAt);
   return (
-    <AppCard style={styles.card}>
+    <AppCard style={[styles.card, { borderColor: "transparent" }]}>
       <View style={styles.header}>
-        <View style={[styles.type, { backgroundColor: isHookah ? colors.accent : colors.surfaceAlt }]}>
-          <Text allowFontScaling style={[styles.typeText, { color: colors.primary }]}>
-            {isHookah ? strings.hookah : strings.waiter}
-          </Text>
+        <View style={[styles.icon, { backgroundColor: colors.surfaceAlt }]}><BellRing size={22} color={colors.primary} /></View>
+        <View style={styles.details}>
+          <Text style={[styles.table, { color: colors.text }]}>{call.tableLabel?.trim() ? strings.table + " " + call.tableLabel.trim() : strings.unknownLocation}</Text>
+          <Text style={[styles.type, { color: colors.primary }]}>{call.type === "hookah" ? strings.hookahShort : strings.waiterShort}</Text>
         </View>
-        <View style={[styles.icon, { backgroundColor: colors.surfaceAlt }]}><BellRing size={24} color={colors.primary} /></View>
       </View>
-      <Text style={[styles.location, { color: colors.muted }]}>
-        {strings.table}: {call.tableLabel?.trim() || strings.unknownLocation}
-      </Text>
-      <Text style={[styles.location, { color: colors.muted }]}>
-        {call.branchName?.trim() || strings.locationUnavailable}
-      </Text>
-      <Text style={[styles.date, { color: colors.muted }]}>{dateLabel}</Text>
+      <View style={[styles.footer, { borderTopColor: colors.border }]}>
+        <View style={styles.meta}><MapPin size={15} color={colors.muted} /><Text style={[styles.metaText, { color: colors.muted }]}>{call.branchName?.trim() || strings.locationUnavailable}</Text></View>
+        <View style={styles.meta}><Clock3 size={15} color={colors.muted} /><Text style={[styles.metaText, { color: colors.muted }]}>{date ? date.date + " · " + date.time + " " + date.period : "—"}</Text></View>
+      </View>
     </AppCard>
   );
 }
 const createStyles = (typography: import("../../shared/config/theme").AppTypography) => StyleSheet.create({
-  card: { gap: spacing.sm, minWidth: 0, padding: spacing.md },
+  card: { gap: spacing.md, minWidth: 0, padding: spacing.lg },
+  header: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md },
   icon: { width: 48, height: 48, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
-  header: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.md },
-  type: { borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, maxWidth: "100%" },
-  typeText: { fontSize: typeScale.cardTitle, ...typography.bold, textAlign: "right", flexShrink: 1 },
-  location: { textAlign: "right", ...typography.regular, fontSize: typeScale.meta, flexShrink: 1 },
-  date: { textAlign: "right", ...typography.regular, fontSize: typeScale.caption, flexShrink: 1 },
+  details: { flex: 1, minWidth: 0, gap: 2 },
+  table: { fontSize: typeScale.title, ...typography.bold, textAlign: "right" },
+  type: { fontSize: typeScale.body, ...typography.semibold, textAlign: "right" },
+  footer: { direction: "ltr", flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1 },
+  meta: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", maxWidth: "100%", gap: spacing.xs },
+  metaText: { ...typography.regular, fontSize: typeScale.caption, textAlign: "right", flexShrink: 1 },
 });

@@ -9,7 +9,7 @@ export const spacing = {
   xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, huge: 32,
 } as const;
 
-export const radius = { sm: 12, md: 16, lg: 22, xl: 28 } as const;
+export const radius = { sm: 8, md: 12, lg: 16, xl: 20 } as const;
 
 /** Native Text scaling stays enabled; tokens are base dp at 1x system scale. */
 export const typeScale = {
