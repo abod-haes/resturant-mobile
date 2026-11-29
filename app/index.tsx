@@ -45,7 +45,7 @@ function EmployeeTabs() {
         {tab === "notifications" ? <EmployeeHomeScreen /> : <AccountScreen onChangePassword={() => router.push("/change-password")} />}
       </View>
       <Tabs.List background={null} className="bg-transparent border-0" style={{ flexDirection: "row-reverse", marginHorizontal: spacing.lg, marginBottom: Math.max(insets.bottom, spacing.sm), padding: spacing.xs, gap: spacing.sm }}>
-        <Tabs.Indicator className="rounded-xl" style={{ backgroundColor: colors.button }} />
+        <Tabs.Indicator className="rounded-xl" style={{ backgroundColor: colors.button, opacity: 1 }} />
         {tabs.map(({ value, label, Icon }) => (
           <Tabs.Trigger key={value} value={value} accessibilityLabel={label} className="rounded-xl" style={{ flex: 1, minHeight: 58, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: spacing.sm }}>
             {({ isSelected }) => (

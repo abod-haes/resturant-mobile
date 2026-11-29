@@ -17,6 +17,7 @@ export function RestaurantThemeProvider({ children }: PropsWithChildren) {
       return identity;
     },
     staleTime: 60_000,
+    refetchInterval: 60_000,
     refetchOnWindowFocus: "always",
     refetchOnReconnect: "always",
   });
