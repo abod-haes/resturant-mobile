@@ -71,6 +71,6 @@ const createStyles = (typography: import("../config/theme").AppTypography) => St
   title: {
     fontSize: typeScale.control, ...typography.semibold,
     textAlign: "center", textAlignVertical: "center", includeFontPadding: false,
-    lineHeight: 22, flexShrink: 1,
+    lineHeight: 20, flexShrink: 1,
   },
 });

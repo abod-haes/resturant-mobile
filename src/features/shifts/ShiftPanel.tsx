@@ -67,5 +67,5 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
   icon: { width: 44, height: 44, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   body: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md, paddingTop: spacing.md, borderTopWidth: 1 },
   stacked: { flexDirection: "column", alignItems: "stretch" },
-  time: { fontSize: typeScale.title, ...typography.bold, textAlign: "right" },
+  time: { fontSize: typeScale.prominent, ...typography.bold, textAlign: "right" },
 });

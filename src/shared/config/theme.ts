@@ -13,8 +13,8 @@ export const radius = { sm: 8, md: 12, lg: 16, xl: 20 } as const;
 
 /** Native Text scaling stays enabled; tokens are base dp at 1x system scale. */
 export const typeScale = {
-  caption: 12, meta: 12, body: 13, control: 14,
-  cardTitle: 15, sectionTitle: 16, title: 21, hero: 24,
+  caption: 12, meta: 12, body: 12, control: 13,
+  cardTitle: 14, sectionTitle: 15, prominent: 17, title: 18, hero: 21,
 } as const;
 
 export type { AppColors };

@@ -31,7 +31,7 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
   header: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md },
   icon: { width: 48, height: 48, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   details: { flex: 1, minWidth: 0, gap: 2 },
-  table: { fontSize: typeScale.title, ...typography.bold, textAlign: "right" },
+  table: { fontSize: typeScale.prominent, ...typography.bold, textAlign: "right" },
   type: { fontSize: typeScale.body, ...typography.semibold, textAlign: "right" },
   footer: { direction: "ltr", flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1 },
   meta: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", maxWidth: "100%", gap: spacing.xs },
