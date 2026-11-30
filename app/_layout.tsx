@@ -7,6 +7,7 @@ import { Stack } from "expo-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { useAppTheme } from "../src/shared/config/theme";
 import { QueryLifecycle } from "../src/shared/api/query-lifecycle";
 import { canRetryRead } from "../src/shared/api/errors";
 import { FeedbackProvider } from "../src/shared/ui/AppToast";
@@ -22,6 +23,10 @@ function AuthenticatedServices() {
       branchId={active ? user?.branchId ?? null : null}
     />
   );
+}
+function EmployeeStatusBar() {
+  const {dark} = useAppTheme();
+  return <StatusBar style={dark ? "light" : "dark"}/>;
 }
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold });
@@ -40,7 +45,7 @@ export default function RootLayout() {
         <SessionProvider>
           <RestaurantThemeProvider>
           <QueryLifecycle />
-          <StatusBar style="auto" />
+          <EmployeeStatusBar />
           <FeedbackProvider>
             <AuthenticatedServices />
             <Stack screenOptions={{ headerShown: false }}>

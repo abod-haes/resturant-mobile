@@ -36,20 +36,20 @@ const tabs = [
 ] as const;
 function EmployeeTabs() {
   const [tab, setTab] = useState<"notifications" | "account">("notifications");
-  const { colors, typography } = useAppTheme();
+  const { colors, quietBorder, typography } = useAppTheme();
   return (
     <AppScreen>
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <RestaurantHeader />
         <Animated.View key={tab} entering={FadeIn.duration(180).reduceMotion(ReduceMotion.System)} style={{ flex: 1 }}>
-          {tab === "notifications" ? <EmployeeHomeScreen onOpenSettings={() => setTab("account")} /> : <AccountScreen onChangePassword={() => router.push("/change-password")} />}
+          {tab === "notifications" ? <EmployeeHomeScreen /> : <AccountScreen onChangePassword={() => router.push("/change-password")} />}
         </Animated.View>
-        <View accessibilityRole="tablist" style={[shellStyles.tabs, { borderTopColor: colors.border }]}>
+        <View accessibilityRole="tablist" style={[shellStyles.tabs, { borderTopColor: quietBorder }]}>
           {tabs.map(({ value, label, Icon }) => {
             const selected = tab === value;
             const color = selected ? colors.primary : colors.muted;
             return (
-              <Pressable key={value} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected }} onPress={() => setTab(value)} style={[shellStyles.tab, selected && { backgroundColor: colors.surfaceAlt }]}>
+              <Pressable key={value} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected }} onPress={() => setTab(value)} style={shellStyles.tab}>
                 <Icon size={21} strokeWidth={1.8} color={color} />
                 <Text style={[shellStyles.tabLabel, { color, ...typography.semibold }]}>{label}</Text>
                 <View style={[shellStyles.indicator, { backgroundColor: selected ? colors.button : "transparent" }]} />
@@ -62,12 +62,12 @@ function EmployeeTabs() {
   );
 }
 function RestaurantHeader() {
-  const { colors, identity, typography } = useAppTheme();
+  const { colors, quietBorder, identity, typography } = useAppTheme();
   const { user } = useSession();
   const logo = identity?.branding.logoUrl;
   const [failed, setFailed] = useState<string | null>(null);
   return (
-    <View style={[shellStyles.header, { borderBottomColor: colors.border }]}>
+    <View style={[shellStyles.header, { borderBottomColor: quietBorder }]}>
       <View style={shellStyles.logo}>
         {logo && logo !== failed ? <Image source={{ uri: logo }} style={shellStyles.logoImage} resizeMode="contain" onError={() => setFailed(logo)} accessibilityLabel={strings.restaurantLogo} /> : <Store size={26} color={colors.primary} />}
       </View>
@@ -80,7 +80,7 @@ function RestaurantHeader() {
 }
 const shellStyles = StyleSheet.create({
   header: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderBottomWidth: 1, width: "100%", maxWidth: 680, alignSelf: "center" },
-  logo: { width: 38, height: 38, alignItems: "center", justifyContent: "center" },
+  logo: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
   logoImage: { width: "100%", height: "100%" },
   brandText: { flex: 1, minWidth: 0 },
   tabs: { direction: "ltr", flexDirection: "row-reverse", borderTopWidth: 1, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, gap: spacing.md, width: "100%", maxWidth: 680, alignSelf: "center" },

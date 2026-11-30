@@ -1,4 +1,4 @@
-import { Settings2, RefreshCw } from "lucide-react-native";
+import { RefreshCw } from "lucide-react-native";
 import { useCallback, useRef } from "react";
 import type { ReactNode } from "react";
 import { FlatList, RefreshControl, Text, View, Pressable, StyleSheet } from "react-native";
@@ -17,9 +17,9 @@ import { useEmployeeCalls } from "./useEmployeeCalls";
 import { NotificationPermissionPrompt } from "../notifications";
 
 /** Composition only: server state/actions live in feature hooks, not the screen. */
-export function EmployeeHomeScreen({ footer, onOpenSettings }: { footer?: ReactNode; onOpenSettings?: () => void }) {
+export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
   const { user } = useSession();
-  const { colors, typography } = useAppTheme();
+  const { colors, quietBorder, typography } = useAppTheme();
   const styles = createStyles(typography);
   const layout = useAppLayout();
   const hasScrolled = useRef(false);
@@ -50,11 +50,8 @@ export function EmployeeHomeScreen({ footer, onOpenSettings }: { footer?: ReactN
       <View style={styles.pageHeading}>
         <View style={styles.sectionText}>
           <Text accessibilityRole="header" style={[styles.pageTitle, { color: colors.text }]}>{strings.notifications}</Text>
-          
+          <Text style={[styles.subtitle, {color: colors.muted}]}>{strings.notificationsSubtitle}</Text>
         </View>
-        {onOpenSettings && <Pressable accessibilityRole="button" accessibilityLabel={strings.notificationSettings} onPress={onOpenSettings} style={[styles.settings, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Settings2 size={20} color={colors.primary} />
-        </Pressable>}
       </View>
       <NotificationPermissionPrompt />
       <ShiftPanel
@@ -68,9 +65,9 @@ export function EmployeeHomeScreen({ footer, onOpenSettings }: { footer?: ReactN
       <View style={styles.sectionHeading}>
         <View style={styles.sectionTitleGroup}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }]}>{strings.callsTitle}</Text>
-          {feed.query.data && <View style={[styles.counter, { backgroundColor: colors.surfaceAlt }]}>
+          {feed.query.data && <View style={[styles.counter, { backgroundColor: colors.surface, borderColor: quietBorder, borderWidth: 1 }]}>
             <Text accessibilityLabel={strings.displayedCallsCount + ": " + feed.calls.length}
-              style={[styles.counterText, { color: colors.primary }]}>{feed.calls.length}</Text>
+              style={[styles.counterText, { color: colors.text }]}>{feed.calls.length}</Text>
           </View>}
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={strings.refresh} disabled={feed.query.isFetching || shifts.shift.isRefetching} onPress={refresh} style={styles.refresh}>
@@ -87,7 +84,7 @@ export function EmployeeHomeScreen({ footer, onOpenSettings }: { footer?: ReactN
     <AppErrorNotice error={feed.query.error} context="calls" variant="screen"
       onRetry={() => void feed.query.refetch()} />
   ) : (
-    <View style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.border, padding: layout.cardPadding }]}>
+    <View style={[styles.empty, { backgroundColor: colors.surface, borderColor: quietBorder, padding: layout.cardPadding }]}>
       <Text style={[styles.emptyTitle, { color: colors.text }]}>{strings.emptyCalls}</Text>
       <Text style={[styles.emptyHint, { color: colors.muted }]}>{strings.emptyCallsHint}</Text>
     </View>
@@ -145,7 +142,7 @@ export function EmployeeHomeScreen({ footer, onOpenSettings }: { footer?: ReactN
   );
 }
 function CallSeparator() {
-  return <View style={{ height: spacing.xs }} />;
+  return <View style={{ height: spacing.sm }} />;
 }
 const createStyles = (typography: import("../../shared/config/theme").AppTypography) => StyleSheet.create({
   root: { flex: 1 },
@@ -156,7 +153,7 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
   headerSections: { gap: spacing.md, paddingBottom: spacing.sm },
   pageHeading: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", gap: spacing.md },
   pageTitle: { fontSize: typeScale.title, lineHeight: 24, ...typography.semibold, textAlign: "right" },
-  settings: { width: 48, height: 48, borderWidth: 1, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
+  subtitle: {fontSize: typeScale.caption, ...typography.regular, textAlign: "right"},
   sectionHeading: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.sm },
   sectionTitleGroup: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", flexWrap: "wrap", flexShrink: 1, gap: spacing.sm },
   sectionText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: 3 },

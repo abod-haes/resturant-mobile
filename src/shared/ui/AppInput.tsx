@@ -15,7 +15,7 @@ type Props = TextInputProps & {
 };
 
 export function AppInput({ label, error, compactLabel = false, textDirection = "rtl", style, ...inputProps }: Props) {
-  const { colors, typography } = useAppTheme();
+  const { colors, quietBorder, typography } = useAppTheme();
   const styles = createStyles(typography);
   const [visible, setVisible] = useState(false);
   const password = Boolean(inputProps.secureTextEntry);
@@ -35,7 +35,7 @@ export function AppInput({ label, error, compactLabel = false, textDirection = "
           styles.input,
           {
             backgroundColor: colors.input,
-            borderColor: error ? colors.danger : colors.border,
+            borderColor: error ? colors.danger : quietBorder,
             color: colors.text,
             textAlign: textDirection === "ltr" ? "left" : "right",
             writingDirection: textDirection,
@@ -46,7 +46,7 @@ export function AppInput({ label, error, compactLabel = false, textDirection = "
       />
       {password && (
         <Pressable accessibilityRole="button" accessibilityLabel={visible ? strings.hidePassword : strings.showPassword} onPress={() => setVisible((current) => !current)} style={styles.eye}>
-          {visible ? <EyeOff size={22} color={colors.muted} /> : <Eye size={22} color={colors.muted} />}
+          {visible ? <EyeOff size={18} color={colors.muted} /> : <Eye size={18} color={colors.muted} />}
         </Pressable>
       )}
       </View>

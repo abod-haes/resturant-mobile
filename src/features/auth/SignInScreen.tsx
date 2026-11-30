@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View, StyleSheet } from "react-native";
 import { AppScreen } from "../../shared/ui/AppScreen";
-import { AppCard } from "../../shared/ui/AppCard";
+import { LogIn } from "lucide-react-native";
+import { AuthHeader } from "./AuthHeader";
 import { AppButton } from "../../shared/ui/AppButton";
-import Svg, { Path, Circle } from "react-native-svg";
 import { AppInput } from "../../shared/ui/AppInput";
 import { AppErrorNotice } from "../../shared/ui/AppErrorNotice";
 import { getErrorPresentation, normalizeApiError } from "../../shared/api/error-presentation";
@@ -59,16 +59,8 @@ export function SignInScreen() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={[styles.content, { padding: layout.formPadding, maxWidth: layout.maxFormWidth }]}
           keyboardShouldPersistTaps="handled">
-          <AppCard style={styles.authCard}>
-          <View style={styles.brand}>
-            <Svg width={76} height={64} viewBox="0 0 108 88" fill="none">
-              <Path d="M15 67 C18 38 90 38 93 67 H15 M9 74 H99" stroke={colors.primary} strokeWidth={4} strokeLinecap="round" />
-              <Path d="M42 30 C32 18 51 13 42 3 M55 30 C45 18 64 13 55 3 M68 30 C58 18 77 13 68 3" stroke={colors.gold} strokeWidth={3} strokeLinecap="round" />
-              <Circle cx={54} cy={37} r={4} stroke={colors.primary} strokeWidth={3} />
-            </Svg>
-          </View>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{strings.signIn}</Text>
-          <Text style={[styles.description, { color: colors.muted }]}>{strings.signInDescription}</Text>
+          <View style={styles.authForm}>
+          <AuthHeader title={strings.signIn} description={strings.signInDescription}/>
           <View style={styles.form}>
             <AppInput compactLabel
               label={strings.username}
@@ -76,7 +68,6 @@ export function SignInScreen() {
               error={fields.username}
               value={username}
               onChangeText={(value) => { setUsername(value); clearField("username"); }}
-              placeholder={strings.username}
               autoCapitalize="none"
               autoCorrect={false}
               textContentType="username"
@@ -100,10 +91,11 @@ export function SignInScreen() {
               title={cooldown > 0 ? formatFeedback("retryAfter", { seconds: cooldown }) : strings.login}
               onPress={() => void submit()}
               loading={pending}
+              icon={<LogIn size={17} color={colors.onPrimary}/>}
               disabled={cooldown > 0}
             />
           </View>
-          </AppCard>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </AppScreen>
@@ -115,10 +107,7 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
     flexGrow: 1, justifyContent: "center", alignSelf: "center",
     width: "100%", gap: spacing.md,
   },
-  authCard: { padding: spacing.xl, gap: spacing.md, borderRadius: 8 },
-  brand: { alignItems: "center" },
-  title: { textAlign: "center", fontSize: typeScale.title, lineHeight: 23, ...typography.semibold },
-  description: { textAlign: "center", ...typography.regular, fontSize: typeScale.body, lineHeight: 18 },
-  form: { gap: spacing.md },
+  authForm: { gap: spacing.xxl, width: "100%", maxWidth: 360, alignSelf: "center" },
+  form: { gap: 14 },
   notice: { ...typography.regular, fontSize: typeScale.meta, textAlign: "right" },
 });

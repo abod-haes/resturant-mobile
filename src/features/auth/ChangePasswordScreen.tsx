@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, StyleSheet } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View, StyleSheet } from "react-native";
 import { AppScreen } from "../../shared/ui/AppScreen";
 import { AppButton } from "../../shared/ui/AppButton";
-import { AppCard } from "../../shared/ui/AppCard";
+import { ArrowRight, ShieldCheck } from "lucide-react-native";
+import { AuthHeader } from "./AuthHeader";
 import { AppInput } from "../../shared/ui/AppInput";
 import { AppErrorNotice } from "../../shared/ui/AppErrorNotice";
 import { getErrorPresentation, normalizeApiError } from "../../shared/api/error-presentation";
@@ -63,9 +64,9 @@ export function ChangePasswordScreen() {
       <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={[styles.content, { padding: layout.formPadding, maxWidth: layout.maxFormWidth }]}
           keyboardShouldPersistTaps="handled">
-          <AppCard style={styles.form}>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{strings.changePassword}</Text>
-          <Text style={[styles.hint, { color: colors.muted }]}>{user?.mustChangePassword ? strings.changePasswordHint : strings.changePassword}</Text>
+          <View style={styles.form}>
+          <AuthHeader secure title={strings.changePassword} description={user?.mustChangePassword ? strings.changePasswordHint : strings.passwordReloginHint}/>
+          <View style={styles.fields}>
             <AppInput compactLabel
               label={strings.currentPassword} textDirection="ltr" error={fields.currentPassword}
               value={currentPassword} onChangeText={(value) => { setCurrentPassword(value); clear("currentPassword"); }}
@@ -81,15 +82,18 @@ export function ChangePasswordScreen() {
               value={confirmation} onChangeText={(value) => { setConfirmation(value); clear("confirmation"); }}
               secureTextEntry textContentType="newPassword" autoCapitalize="none"
             />
+            <Text style={[styles.hint, { color: colors.muted }]}>{strings.passwordMinimumHint}</Text>
             <AppErrorNotice error={error} context="change-password" />
             <AppButton compactLabel
               title={cooldown > 0 ? formatFeedback("retryAfter", { seconds: cooldown }) : strings.savePassword}
               onPress={() => void submit()}
               loading={pending}
+              icon={<ShieldCheck size={17} color={colors.onPrimary}/>}
               disabled={cooldown > 0}
             />
-          {!user?.mustChangePassword && <AppButton compactLabel title={strings.cancel} variant="secondary" onPress={() => router.replace("/")} />}
-          </AppCard>
+          {!user?.mustChangePassword && <AppButton compactLabel title={strings.backToAccount} variant="secondary" style={styles.back} foregroundColor={colors.muted} icon={<ArrowRight size={16} color={colors.muted}/>} disabled={pending} onPress={() => router.canGoBack() ? router.back() : router.replace("/")} />}
+          </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </AppScreen>
@@ -101,7 +105,8 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
     flexGrow: 1, justifyContent: "center", gap: spacing.lg,
     alignSelf: "center", width: "100%",
   },
-  form: { gap: spacing.md, padding: spacing.xl, borderRadius: 8 },
-  title: { fontSize: typeScale.title, lineHeight: 23, ...typography.semibold, textAlign: "center" },
-  hint: { ...typography.regular, fontSize: typeScale.body, textAlign: "center" },
+  form: { gap: spacing.xxl, width: "100%", maxWidth: 360, alignSelf: "center" },
+  fields: { gap: 14 },
+  hint: { ...typography.regular, fontSize: typeScale.caption, textAlign: "right" },
+  back: { backgroundColor: "transparent" },
 });

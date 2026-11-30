@@ -8,22 +8,22 @@ import { strings } from "../../shared/config/strings";
 import { formatEmployeeDateTime } from "../../shared/config/formatEmployeeDateTime";
 
 export function CallCard({ call }: { call: ServiceCall }) {
-  const { colors, typography } = useAppTheme();
+  const { colors, quietBorder, typography } = useAppTheme();
   const { narrow, largeText } = useAppLayout();
   const styles = createStyles(typography);
   const date = formatEmployeeDateTime(call.createdAt);
   return (
-    <AppCard style={styles.card}>
+    <AppCard style={[styles.card, {borderColor: quietBorder}]}>
       <View style={[styles.row, (narrow || largeText) && styles.stacked]}>
         <View style={styles.identity}>
-          <View style={[styles.icon, { backgroundColor: colors.surfaceAlt }]}><BellRing size={19} color={colors.primary} /></View>
+          <View style={[styles.icon, { backgroundColor: colors.background }]}><BellRing size={19} color={colors.primary} /></View>
           <View style={styles.details}>
             <Text style={[styles.table, { color: colors.text }]}>{call.tableLabel?.trim() ? strings.table + " " + call.tableLabel.trim() : strings.unknownLocation}</Text>
             <Text style={[styles.meta, { color: colors.muted }]}>{call.type === "hookah" ? strings.hookahShort : strings.waiterShort} · {call.branchName?.trim() || strings.locationUnavailable}</Text>
           </View>
         </View>
         <View style={[styles.timestamp, (narrow || largeText) && styles.stackedTime]}>
-          <Text style={[styles.time, { color: colors.primary }]}>{date ? date.time + " " + date.period : "—"}</Text>
+          <Text style={[styles.time, { color: colors.text }]}>{date ? date.time + " " + date.period : "—"}</Text>
           {date && <Text style={[styles.meta, { color: colors.muted }]}>{date.date}</Text>}
         </View>
       </View>

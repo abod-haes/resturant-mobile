@@ -7,6 +7,7 @@ import { layoutTokens } from "../config/layout";
 type Props = {
   title: string;
   compactLabel?: boolean;
+  size?: "default" | "compact";
   onPress: () => void;
   variant?: "primary" | "secondary" | "danger" | "outline";
   icon?: ReactNode;
@@ -21,7 +22,7 @@ type Props = {
 
 /** The touch target and label grow with system text settings; never truncate CTAs. */
 export function AppButton({
-  title, onPress, compactLabel = false, variant = "primary", disabled = false, loading = false,
+  title, onPress, compactLabel = false, size = "default", variant = "primary", disabled = false, loading = false,
   accessibilityHint, accessibilityLabel, style, testID, foregroundColor, icon,
 }: Props) {
   const { colors, buttonPressed, typography } = useAppTheme();
@@ -42,15 +43,17 @@ export function AppButton({
       testID={testID}
       disabled={disabled || loading}
       onPress={onPress}
+      hitSlop={size === "compact" ? { top: 8, bottom: 8, left: 4, right: 4 } : undefined}
       style={({ pressed }) => [
         styles.button,
+        size === "compact" && styles.compact,
         { backgroundColor: pressed && variant === "primary" ? buttonPressed : backgroundColor, opacity: disabled ? 0.45 : pressed && variant !== "primary" ? 0.82 : 1 },
         variant === "outline" && { borderWidth: 1, borderColor: colors.border },
         style,
       ]}
     >
       {loading ? <ActivityIndicator color={foreground} size="small" /> : icon}
-      <Text allowFontScaling style={[styles.title, compactLabel && typography.medium, { color: foreground }]}>{title}</Text>
+      <Text allowFontScaling style={[styles.title, size === "compact" && styles.compactTitle, compactLabel && typography.medium, { color: foreground }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -69,6 +72,8 @@ const createStyles = (typography: import("../config/theme").AppTypography) => St
     flexWrap: "nowrap",
     gap: spacing.sm,
   },
+  compact: { minHeight: 32, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 5, gap: 5 },
+  compactTitle: { fontSize: 11, lineHeight: 17 },
   title: {
     fontSize: typeScale.control, ...typography.semibold,
     textAlign: "center", textAlignVertical: "center", includeFontPadding: false,
