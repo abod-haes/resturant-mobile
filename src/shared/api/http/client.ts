@@ -95,6 +95,22 @@ export class HttpClient {
     const label = method + " " + base + safePath;
     const elapsed = () => Date.now() - started;
     devHttpLog("[API START] " + label);
+    if (typeof __DEV__ !== "undefined" && __DEV__ && path === "/auth/login" && method === "POST") {
+      const body = options.body;
+      if (body && typeof body === "object") {
+        console.info("[API PAYLOAD]", {
+          keys: Object.keys(body),
+          username: "username" in body && typeof body.username === "string"
+            ? "[redacted; length=" + body.username.length + "]" : "[missing or invalid]",
+          password: "password" in body && typeof body.password === "string"
+            ? "[redacted; length=" + body.password.length + "]" : "[missing or invalid]",
+          client: "client" in body && body.client === "mobile" ? "mobile" : "[unexpected]",
+          contentType: "application/json",
+        });
+      } else {
+        console.info("[API PAYLOAD] missing or invalid body");
+      }
+    }
     const controller = new AbortController();
     let timedOut = false;
     const abort = () => controller.abort();
