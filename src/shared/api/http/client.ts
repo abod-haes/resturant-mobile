@@ -4,6 +4,10 @@ export type HttpOptions = { body?: unknown; signal?: AbortSignal; timeoutMs?: nu
 export type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
 const TIMEOUT_MS = 15_000;
 
+function devHttpLog(message: string): void {
+  if (typeof __DEV__ !== "undefined" && __DEV__) console.info(message);
+}
+
 export function validateApiBaseUrl(value?: string): string {
   if (!value) throw new ApiError("CONFIG_ERROR", 0, "Missing API base URL");
   let url: URL;
@@ -85,6 +89,12 @@ export class HttpClient {
     if (!path.startsWith("/") || path.startsWith("//") || /https?:\/\//i.test(path))
       throw new ApiError("CONFIG_ERROR", 0, "Invalid API path");
     if (options.signal?.aborted) throw new ApiError("CANCELLED", 0, "Request cancelled");
+    const started = Date.now();
+    // Omit query strings, headers, bodies and dynamic resource identifiers.
+    const safePath = path.split("?")[0].replace(/\/[a-f0-9-]{36}(?=\/|$)/gi, "/:id");
+    const label = method + " " + base + safePath;
+    const elapsed = () => Date.now() - started;
+    devHttpLog("[API START] " + label);
     const controller = new AbortController();
     let timedOut = false;
     const abort = () => controller.abort();
@@ -101,6 +111,7 @@ export class HttpClient {
         },
         ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
       });
+      devHttpLog("[API HEADERS] " + label + " • " + response.status + " • " + elapsed() + "ms");
       if (response.status === 204 || response.status === 205) return null;
       const raw = await response.text();
       let payload: unknown = null;
@@ -109,13 +120,16 @@ export class HttpClient {
         catch { throw new ApiError("INVALID_RESPONSE", response.status, "Non-JSON response"); }
       }
       if (!response.ok) throw parseApiFailure(payload, response.status);
+      devHttpLog("[API OK] " + label + " • " + elapsed() + "ms");
       return payload;
     } catch (error) {
-      if (error instanceof ApiError) throw error;
-      if (controller.signal.aborted)
-        throw timedOut ? new ApiError("TIMEOUT", 0, "Request timed out")
-          : new ApiError("CANCELLED", 0, "Request cancelled");
-      throw new ApiError("NETWORK_ERROR", 0, "Network request failed");
+      const failure = error instanceof ApiError ? error : controller.signal.aborted
+        ? timedOut ? new ApiError("TIMEOUT", 0, "Request timed out")
+          : new ApiError("CANCELLED", 0, "Request cancelled")
+        : new ApiError("NETWORK_ERROR", 0, "Network request failed");
+      const safeCode = /^[A-Z_]{1,64}$/.test(failure.code) ? failure.code : "HTTP_ERROR";
+      devHttpLog("[API FAIL] " + label + " • " + safeCode + " • " + failure.status + " • " + elapsed() + "ms");
+      throw failure;
     } finally {
       clearTimeout(timeout);
       options.signal?.removeEventListener("abort", abort);
