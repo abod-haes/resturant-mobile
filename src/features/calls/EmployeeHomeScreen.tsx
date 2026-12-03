@@ -13,7 +13,6 @@ import { ShiftPanel, useShiftActions } from "../shifts";
 import { CallCard } from "./CallCard";
 import { CallCardsSkeleton } from "./CallCardsSkeleton";
 import { useEmployeeCalls } from "./useEmployeeCalls";
-import { NotificationPermissionPrompt } from "../notifications";
 
 /** Composition only: server state/actions live in feature hooks, not the screen. */
 export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
@@ -40,10 +39,8 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
       <View style={styles.pageHeading}>
         <View style={styles.sectionText}>
           <Text accessibilityRole="header" style={[styles.pageTitle, { color: colors.text }]}>{strings.notifications}</Text>
-          <Text style={[styles.subtitle, {color: colors.muted}]}>{strings.notificationsSubtitle}</Text>
         </View>
       </View>
-      <NotificationPermissionPrompt />
       <ShiftPanel
         shift={shifts.shift.data}
         loading={shifts.shift.isLoading}
