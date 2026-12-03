@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { UserRound, Moon, LogOut, LockKeyhole, ChevronLeft, BellRing } from "lucide-react-native";
-import { View, Text, ScrollView, StyleSheet, Modal, Pressable, Linking, Switch } from "react-native";
+import { UserRound, Moon, LogOut, LockKeyhole, ChevronLeft } from "lucide-react-native";
+import { View, Text, ScrollView, StyleSheet, Modal, Pressable, Switch } from "react-native";
 import { useAppLayout } from "../../shared/config/useAppLayout";
 import { AppButton } from "../../shared/ui/AppButton";
 import { AppCard } from "../../shared/ui/AppCard";
@@ -8,6 +8,7 @@ import { AppErrorNotice } from "../../shared/ui/AppErrorNotice";
 import { strings } from "../../shared/config/strings";
 import { useAppearance, useAppTheme, spacing, radius, typeScale } from "../../shared/config/theme";
 import { useSession } from "./SessionProvider";
+import { NotificationPanel } from "../notifications";
 
 export function AccountScreen({ onChangePassword }: { onChangePassword: () => void }) {
   const { user, signOut } = useSession();
@@ -15,7 +16,6 @@ export function AccountScreen({ onChangePassword }: { onChangePassword: () => vo
   const { appearance, setAppearance, storageError } = useAppearance();
   const styles = createStyles(typography);
   const layout = useAppLayout();
-  const [settingsError, setSettingsError] = useState(false);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -57,17 +57,7 @@ export function AccountScreen({ onChangePassword }: { onChangePassword: () => vo
       </View>
       <View style={styles.group}>
         <Text accessibilityRole="header" style={[styles.groupTitle, { color: colors.muted }]}>{strings.notificationTitle}</Text>
-        <AppCard style={[styles.options, { borderColor: quietBorder }]}>
-          <Pressable accessibilityRole="button" accessibilityHint={strings.notificationDeviceHint} onPress={() => { setSettingsError(false); void Linking.openSettings().catch(() => setSettingsError(true)); }} style={styles.row}>
-            <BellRing size={19} color={colors.muted} />
-            <View style={styles.rowCopy}>
-              <Text style={[styles.rowLabel, { color: colors.text }]}>{strings.notificationSettings}</Text>
-              <Text style={[styles.label, { color: colors.muted }]}>{strings.notificationDeviceHint}</Text>
-            </View>
-            <ChevronLeft size={18} color={colors.muted} />
-          </Pressable>
-          {settingsError && <Text accessibilityRole="alert" style={[styles.label, { color: colors.danger }]}>{strings.settingsOpenError}</Text>}
-        </AppCard>
+        <NotificationPanel key={user?.id} employeeId={user?.id??null} />
       </View>
       <View style={styles.group}>
         <Text accessibilityRole="header" style={[styles.groupTitle, { color: colors.muted }]}>{strings.security}</Text>

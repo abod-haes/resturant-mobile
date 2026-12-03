@@ -9,3 +9,6 @@ coverage/
 
 # Generated from the locked executable OpenAPI snapshot
 src/shared/api/generated/restaurant.d.ts
+
+# Local Firebase configuration; EAS receives this as a file variable.
+google-services.json
