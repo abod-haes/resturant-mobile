@@ -3,6 +3,7 @@ import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { z } from "zod";
 import { employeeApi, ApiError } from "../../shared/api";
+import { callChannel, foregroundBehavior, type AlertMode } from "./alert-policy";
 
 export const CALL_CHANNELS = {
   waiter: "waiter_calls",
@@ -13,12 +14,22 @@ let channelsReady = false;
 export async function configureNotificationChannels(): Promise<void> {
   if (channelsReady) return;
   Notifications.setNotificationHandler({
-    handleNotification: async notification => ({
-      shouldPlaySound: notification.request.content.data?.notificationPreference !== "vibration" && notification.request.content.data?.notificationPreference !== "disabled",
-      shouldSetBadge: false,
-      shouldShowBanner: notification.request.content.data?.notificationPreference !== "disabled",
-      shouldShowList: notification.request.content.data?.notificationPreference !== "disabled",
-    }),
+    handleNotification: async notification => {
+      const data = notification.request.content.data;
+      let silentChannel = false;
+      // Android's shouldPlaySound=false suppresses the channel alert, including vibration.
+      // Only permit the OS alert for vibration-only when its channel is actually silent.
+      if (Platform.OS === "android" && data?.notificationPreference === "vibration") {
+        const id = callChannel(data.type, "vibration");
+        if (id) {
+          try {
+            const channel = await Notifications.getNotificationChannelAsync(id);
+            silentChannel = channel?.sound === null;
+          } catch { /* Fail closed: never intentionally play sound for vibration-only. */ }
+        }
+      }
+      return foregroundBehavior(data?.notificationPreference, silentChannel);
+    },
   });
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync(CALL_CHANNELS.waiter, {
@@ -47,7 +58,7 @@ export type PreparationResult = "permission-denied" | "missing-project" | "regis
 export type NativeRegistration = { status: "permission-denied" | "missing-project" } | { status: "registered"; deviceId: string };
 
 /** A granted OS permission is not proof of a successful server registration. */
-export async function registerNativeNotifications(isCurrent:()=>boolean=()=>true): Promise<NativeRegistration> {
+export async function registerNativeNotifications(isCurrent:()=>boolean=()=>true, preference?: AlertMode): Promise<NativeRegistration> {
   if (Platform.OS === "web") throw new ApiError("PUSH_NATIVE_UNAVAILABLE",0,"Native push unavailable");
   try { await configureNotificationChannels(); } catch { throw new ApiError("PUSH_CHANNEL_FAILED",0,"Notification channel setup failed"); }
   let permission: Notifications.NotificationPermissionsStatus;
@@ -69,10 +80,38 @@ export async function registerNativeNotifications(isCurrent:()=>boolean=()=>true
   try { expoPushToken = (await Notifications.getExpoPushTokenAsync({ projectId, devicePushToken:nativeToken })).data; }
   catch { throw new ApiError("PUSH_EXPO_TOKEN_FAILED",0,"Expo push token unavailable"); }
   if (!isCurrent()) throw new ApiError("CANCELLED",0,"Session changed");
-  const device = await employeeApi.registerDevice({ expoPushToken, platform, notificationPreference:"sound_and_vibration" });
+  const device = await employeeApi.registerDevice({ expoPushToken, platform, ...(preference ? { notificationPreference: preference } : {}) });
   return {status:"registered",deviceId:device.id};
 }
 export async function prepareNotifications(): Promise<PreparationResult> {
   return (await registerNativeNotifications()).status;
+}
+/** A local test never requests an Expo token or creates a restaurant call. */
+export async function previewNotification(preference: AlertMode): Promise<boolean> {
+  if (Platform.OS === "web") return false;
+  await configureNotificationChannels();
+  const existing = await Notifications.getPermissionsAsync();
+  const permission = existing.granted || !existing.canAskAgain ? existing : await Notifications.requestPermissionsAsync();
+  if (!permission.granted) return false;
+  const channelId = callChannel("waiter", preference);
+  if (Platform.OS === "android" && channelId) {
+    const channel = await Notifications.getNotificationChannelAsync(channelId);
+    if (!channel || channel.importance < Notifications.AndroidImportance.DEFAULT ||
+        (preference === "vibration" && (channel.sound !== null || !channel.enableVibrate)) ||
+        (preference === "sound" && (channel.sound === null || channel.enableVibrate)) ||
+        (preference === "sound_and_vibration" && (channel.sound === null || !channel.enableVibrate))) {
+      throw new Error("CHANNEL_SETTINGS_MISMATCH");
+    }
+  }
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "تجربة التنبيه",
+      body: "هذا إشعار تجريبي محلي، وليس استدعاءً من المطعم.",
+      sound: preference === "vibration" ? false : "waiter.wav",
+      data: { type: "waiter", notificationPreference: preference },
+    },
+    trigger: Platform.OS === "android" && channelId ? { channelId } : null,
+  });
+  return true;
 }
 export { Notifications };
