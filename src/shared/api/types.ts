@@ -38,17 +38,15 @@ export const shiftSchema = z.object({
 });
 export type Shift = z.infer<typeof shiftSchema>;
 
-/**
- * Backend v1.8 CallHistoryDto.
- * Table label/floor/area are intentionally absent until backend supports
- * employee-readable location context. Never pretend tableId is a label.
- */
+/** Runtime CallHistoryDto, with nullable location labels from the server. */
 export const callSchema = z.object({
   id: z.string().min(1),
   branchId: z.string().min(1),
   tableId: z.string().min(1),
   tableLabel: z.string().nullable().optional(),
   branchName: z.string().nullable().optional(),
+  floorName: z.string().nullable().optional(),
+  areaName: z.string().nullable().optional(),
   type: departmentSchema,
   deliveryState: z.enum(["queued", "no_staff"]),
   recipientsCount: z.number().int().nonnegative(),
