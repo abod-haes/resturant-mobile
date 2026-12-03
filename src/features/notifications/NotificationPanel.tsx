@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Text, View, StyleSheet, Platform } from "react-native";
+import { Alert, Text, View, StyleSheet, Platform, Pressable } from "react-native";
 import { AppButton } from "../../shared/ui/AppButton";
 import { AppCard } from "../../shared/ui/AppCard";
 import { AppErrorNotice } from "../../shared/ui/AppErrorNotice";
@@ -12,6 +12,8 @@ import { useAppLayout } from "../../shared/config/useAppLayout";
 import { strings } from "../../shared/config/strings";
 import { prepareNotifications, type PreparationResult } from "./runtime";
 import { usePushDevices } from "./usePushDevices";
+import type { NotificationPreference } from "../../shared/api/types";
+const choices: readonly {value:NotificationPreference;label:string}[] = [{value:"sound",label:"إشعار مع صوت"},{value:"vibration",label:"اهتزاز فقط"},{value:"sound_and_vibration",label:"صوت واهتزاز"},{value:"disabled",label:"إيقاف التنبيهات"}];
 
 type Status = "idle" | "loading" | PreparationResult | "error";
 
@@ -20,7 +22,7 @@ export function NotificationPanel({ employeeId }: { employeeId: string | null })
   const styles = createStyles(typography);
   const layout = useAppLayout();
   const { showToast } = useFeedback();
-  const { devices, remove, refresh } = usePushDevices(employeeId);
+  const { devices, remove, preference, refresh } = usePushDevices(employeeId);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<unknown>(null);
   const cooldown = useRetryCooldown(error);
@@ -106,6 +108,12 @@ export function NotificationPanel({ employeeId }: { employeeId: string | null })
                   {strings.deviceLastSeen}: {new Date(device.lastSeenAt).toLocaleDateString("ar-SY")}
                 </Text>
               </View>
+              <View style={{width:"100%",gap:spacing.xs}}>
+                <Text style={[styles.message,{color:colors.muted}]}>طريقة التنبيه لهذا الجهاز</Text>
+                {choices.map(choice => <Pressable key={choice.value} accessibilityRole="radio" accessibilityState={{checked:device.notificationPreference===choice.value,disabled:preference.isPending||remove.isPending}} disabled={preference.isPending||remove.isPending} onPress={()=>preference.mutate({id:device.id,value:choice.value})} style={{minHeight:44,padding:spacing.sm,borderRadius:radius.sm,borderWidth:1,borderColor:device.notificationPreference===choice.value?colors.primary:colors.border}}>
+                  <Text style={[styles.deviceName,{color:device.notificationPreference===choice.value?colors.primary:colors.text}]}>{choice.label}</Text>
+                </Pressable>)}
+              </View>
               {Platform.OS !== "web" && (
                 <AppButton
                   title={strings.removeDevice}
@@ -114,13 +122,15 @@ export function NotificationPanel({ employeeId }: { employeeId: string | null })
                   variant="danger"
                   onPress={() => askRemove(device.id)}
                   loading={remove.isPending && remove.variables === device.id}
-                  disabled={remove.isPending}
+                  disabled={remove.isPending||preference.isPending}
                 />
               )}
             </View>
           ))
         )}
         <AppErrorNotice error={remove.error} context="devices" />
+        <AppErrorNotice error={preference.error} context="devices" />
+        <Text style={[styles.message,{color:colors.muted}]}>الصوت والاهتزاز حسب صلاحيات وإعدادات الجهاز. تبقى الاستدعاءات في السجل عند إيقاف التنبيهات.</Text>
       </View>
     </AppCard>
   );

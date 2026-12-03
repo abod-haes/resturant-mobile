@@ -69,10 +69,14 @@ export type CallPageQuery = {
 };
 
 /** Backend v1.9 device registry omits Expo tokens from every response. */
+export const notificationPreferenceSchema = z.enum(["sound", "vibration", "sound_and_vibration", "disabled"]);
+export type NotificationPreference = z.infer<typeof notificationPreferenceSchema>;
+export const devicePreferenceSchema = z.object({ id: z.string().uuid(), notificationPreference: notificationPreferenceSchema });
 export const pushDeviceSchema = z.object({
   id: z.string().uuid(),
   platform: z.enum(["ios", "android"]),
   isActive: z.boolean(),
+  notificationPreference: notificationPreferenceSchema,
   lastSeenAt: z.string().datetime(),
   createdAt: z.string().datetime(),
 });
@@ -80,6 +84,7 @@ export type PushDevice = z.infer<typeof pushDeviceSchema>;
 export type RegisterDeviceInput = {
   expoPushToken: string;
   platform: "ios" | "android";
+  notificationPreference?: NotificationPreference;
 };
 
 export const restaurantIdentitySchema = z.object({
@@ -110,6 +115,7 @@ export interface EmployeeApi {
   listCalls(query?: CallPageQuery, signal?: AbortSignal): Promise<CallPage>;
   listDevices(): Promise<PushDevice[]>;
   registerDevice(input: RegisterDeviceInput): Promise<PushDevice>;
+  updateDevicePreference(id: string, preference: NotificationPreference): Promise<z.infer<typeof devicePreferenceSchema>>;
   unregisterDevice(id: string): Promise<void>;
   subscribeEvents(callbacks: EmployeeEventCallbacks): () => void;
 }

@@ -7,7 +7,7 @@ const devices: MockDevice[] = [];
 let deviceCounter = 0;
 function visibleDevice(device: MockDevice): PushDevice {
   return { id: device.id, platform: device.platform, isActive: device.isActive,
-    lastSeenAt: device.lastSeenAt, createdAt: device.createdAt };
+    notificationPreference: device.notificationPreference, lastSeenAt: device.lastSeenAt, createdAt: device.createdAt };
 }
 let accessToken: string | null = null;
 const TOKEN_PREFIX = "mock-employee:";
@@ -199,7 +199,7 @@ export const mockEmployeeApi: EmployeeApi = {
     }
     const owned = devices.filter(device => device.employeeId === employee.id && device.isActive);
     const existing = owned.find(device => device.token === input.expoPushToken);
-    if (existing) return visibleDevice(existing);
+    if (existing) { if (input.notificationPreference !== undefined) existing.notificationPreference = input.notificationPreference; return visibleDevice(existing); }
     if (owned.length >= 5) throw new ApiError("DEVICE_LIMIT_REACHED", 409, "تجاوزت عدد الأجهزة المسموح.");
     for (const device of devices) {
       if (device.token === input.expoPushToken && device.employeeId !== employee.id && device.isActive) {
@@ -211,10 +211,19 @@ export const mockEmployeeApi: EmployeeApi = {
     const device: MockDevice = {
       id: "00000000-0000-4000-8000-" + String(deviceCounter).padStart(12, "0"),
       employeeId: employee.id, token: input.expoPushToken, platform: input.platform,
-      isActive: true, lastSeenAt: at, createdAt: at,
+      isActive: true, notificationPreference: input.notificationPreference ?? "sound", lastSeenAt: at, createdAt: at,
     };
     devices.push(device);
     return visibleDevice(device);
+  },
+  async updateDevicePreference(id, preference) {
+    await mockDelay();
+    const employee = currentEmployee();
+    const device = devices.find(item => item.id === id && item.employeeId === employee.id && item.isActive);
+    if (!device) throw new ApiError("NOT_FOUND", 404, "الجهاز غير موجود.");
+    if (!["sound","vibration","sound_and_vibration","disabled"].includes(preference)) throw new ApiError("VALIDATION_ERROR",400,"طريقة التنبيه غير صالحة.");
+    device.notificationPreference = preference;
+    return {id, notificationPreference: preference};
   },
   async unregisterDevice(id) {
     await mockDelay();

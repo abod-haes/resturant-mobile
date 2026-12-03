@@ -5,7 +5,7 @@ import { mockEmployeeApi } from "../src/shared/api/mock";
 const id = "123e4567-e89b-42d3-a456-426614174000";
 const time = "2026-11-20T12:00:00.000Z";
 const registration = { expoPushToken: "ExpoPushToken[abcdefghijklmnopqrst1234567890]", platform: "android" as const };
-const device = { id, platform: "android", isActive: true, lastSeenAt: time, createdAt: time };
+const device = { id, platform: "android", isActive: true, notificationPreference: "sound", lastSeenAt: time, createdAt: time };
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "Content-Type": "application/json" },
 });
@@ -25,6 +25,7 @@ describe("employee Expo push device registry, backend v1.9", () => {
     const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
       if (init.method === "GET") return json({ data: [device] });
       if (init.method === "POST") return json({ data: device }, 201);
+      if (init.method === "PATCH") return json({data:{id,notificationPreference:"vibration"}});
       return json({ data: { unregistered: true } });
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -36,6 +37,7 @@ describe("employee Expo push device registry, backend v1.9", () => {
     expect(body).toEqual(registration);
     expect(fetchMock.mock.calls[0][0]).toContain("/employee/devices");
     await expect(live.listDevices()).resolves.toEqual([device]);
+    await expect(live.updateDevicePreference(id,"vibration")).resolves.toEqual({id,notificationPreference:"vibration"});
     await expect(live.unregisterDevice(id)).resolves.toBeUndefined();
     await expect(live.unregisterDevice("invalid")).rejects.toMatchObject({ status: 400 });
   });
