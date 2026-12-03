@@ -21,7 +21,7 @@ export function NotificationPanel({employeeId}:{employeeId:string|null}){
  const {device,permission,busy,loading,preference,error}=state;
  const denied=permission&&!permission.granted&&!permission.canAskAgain;
  const active=!!device&&!!permission?.granted&&device.notificationPreference!=="disabled";
- const pending=busy||preference.isPending;
+ const pending=busy||preference.isPending||state.remove.isPending;
  const setupMessage=error instanceof ApiError?({
   PUSH_FIREBASE_MISSING:"نسخة Android غير مهيّأة بخدمة Firebase. اطلب نسخة تطبيق محدثة من الإدارة.",
   PUSH_NATIVE_TOKEN_FAILED:"تعذر الحصول على رمز الإشعارات من نظام الجهاز. تحقق من خدمات Google Play والاتصال.",
@@ -50,6 +50,8 @@ export function NotificationPanel({employeeId}:{employeeId:string|null}){
   </View>}
   {setupMessage?<Text accessibilityRole="alert" style={[styles.copy,{color:colors.danger,...typography.regular}]}>{setupMessage}</Text>:<AppErrorNotice error={error} context="devices"/>}
   <AppErrorNotice error={preference.error} context="devices"/>
+  {device&&<AppButton title="إلغاء ربط الجهاز" variant="outline" disabled={pending} loading={state.remove.isPending} onPress={()=>state.remove.mutate(device.id)}/>}
+  <AppErrorNotice error={state.remove.error} context="devices"/>
   {settingsError&&<Text accessibilityRole="alert" style={[styles.copy,{color:colors.danger,...typography.regular}]}>{strings.settingsOpenError}</Text>}
   <AppButton title="إعدادات الجهاز" variant="outline" onPress={()=>{setSettingsError(false);void Linking.openSettings().catch(()=>setSettingsError(true));}}/>
   <Text style={[styles.copy,{color:colors.muted,...typography.regular}]}>الصوت والاهتزاز حسب دعم وإعدادات النظام. الاستدعاءات تصل أثناء الدوام.</Text>
