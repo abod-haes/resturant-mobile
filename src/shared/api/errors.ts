@@ -52,6 +52,11 @@ export function describeApiError(error: unknown): string {
     PLAN_FEATURE_DISABLED: "هذه الخدمة غير مفعّلة لدى المطعم.",
     DEVICE_LIMIT_REACHED: "وصلت للحد الأقصى من الأجهزة. احذف جهازاً غير مستخدم.",
     DEVICE_ALREADY_REGISTERED: "الجهاز مسجّل على حساب آخر.",
+    PUSH_NATIVE_TOKEN_FAILED: "تعذر الحصول على رمز الإشعارات من نظام الجهاز. تحقق من إعداد Firebase (FCM) في نسخة التطبيق.",
+    PUSH_EXPO_TOKEN_FAILED: "تعذر تسجيل رمز الجهاز لدى Expo. تحقق من الاتصال وإعدادات مشروع Expo.",
+    PUSH_CHANNEL_FAILED: "تعذر تجهيز قنوات الإشعارات في النظام.",
+    PUSH_PERMISSION_FAILED: "تعذر قراءة صلاحيات الإشعارات.",
+    PUSH_NATIVE_UNAVAILABLE: "الإشعارات الأصلية غير متاحة في هذه النسخة.",
     PUSH_NOT_CONFIGURED: "لم يتم تجهيز الإشعارات على الخادم بعد.",
   };
   if (safe[error.code]) return safe[error.code];

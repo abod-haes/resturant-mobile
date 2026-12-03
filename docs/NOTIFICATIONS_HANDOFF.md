@@ -12,3 +12,6 @@ Deploy backend v1.9+, configure `PUSH_TOKEN_ENCRYPTION_KEY`, start the separate 
 
 ## Remaining production tests
 Verify iOS and Android physical devices (foreground/background/terminated state), OS permission denied, mute/sound channels, token refresh, log out or account change registration lifecycle, worker receipts and network egress. Implement authenticated, resumable SSE when the React Native stream transport is validated; do not send bearer tokens in URLs.
+
+## Android build setup
+Set GOOGLE_SERVICES_JSON as an EAS file environment variable (the Firebase Android client configuration, not the service account key) for each Android build environment. Alternatively put google-services.json in the local root. Firebase Android package must match com.example.restaurantemployee. Upload the FCM V1 service account key to EAS Credentials separately, never to Git. Rebuild Android after configuration. The app displays separate native-token, Expo-token and backend-registration errors. Start a shift before testing new calls. No secret/token is logged. A successful registration is not proof of delivery.
