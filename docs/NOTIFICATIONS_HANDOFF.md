@@ -12,3 +12,6 @@ Deploy backend v1.9+, configure `PUSH_TOKEN_ENCRYPTION_KEY`, start the separate 
 
 ## Remaining production tests
 Verify iOS and Android physical devices (foreground/background/terminated state), OS permission denied, mute/sound channels, token refresh, log out or account change registration lifecycle, worker receipts and network egress. Implement authenticated, resumable SSE when the React Native stream transport is validated; do not send bearer tokens in URLs.
+
+## Android registration recovery (CALL-02)
+The Account tab now owns current-device registration and preference controls. Android OS permission is not registration success. Configure a Firebase Android app matching `com.example.restaurantemployee`; supply `google-services.json` locally or an EAS file environment variable named `GOOGLE_SERVICES_JSON`. Upload FCM v1 server credentials using EAS credentials (never commit a service account private key). Rebuild the native APK after Firebase/channel configuration; an OTA update alone cannot initialize Firebase. Verify backend push encryption/worker and on-shift routing. No push tokens or raw errors are logged.

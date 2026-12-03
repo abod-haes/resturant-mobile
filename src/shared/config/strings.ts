@@ -62,7 +62,7 @@ export const strings = {
   waiter: "استدعاء غارسون",
   hookah: "استدعاء أراكيل",
   hookahDepartment: "قسم الأراكيل",
-  waiterDepartment: "فريق الخدمة",
+  waiterDepartment: "قسم الغارسونات",
   table: "الطاولة",
   tableIdentifier: "معرّف الطاولة",
   locationUnavailable: "تفاصيل موقع الطاولة غير متاحة حالياً.",

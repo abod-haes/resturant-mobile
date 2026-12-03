@@ -2,7 +2,9 @@ import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { z } from "zod";
-import { employeeApi } from "../../shared/api";
+import { employeeApi, ApiError } from "../../shared/api";
+import type { PushDevice } from "../../shared/api/types";
+import { classifyPushTokenFailure } from "./registration-errors";
 
 export const CALL_CHANNELS = {
   waiter: "waiter_calls",
@@ -43,22 +45,36 @@ export async function configureNotificationChannels(): Promise<void> {
   channelsReady = true;
 }
 
-export type PreparationResult = "permission-denied" | "missing-project" | "registered";
+export type PreparationResult = {status:"permission-denied"} | {status:"missing-project"} | {status:"registered";device:PushDevice};
 
-/** Register the OS device against the authenticated employee; never log or return the token. */
-export async function prepareNotifications(): Promise<PreparationResult> {
-  if (Platform.OS === "web") throw new Error("Native notifications not available on web.");
-  await configureNotificationChannels();
+/** Registration requires OS permission, native push credentials, Expo and backend success. */
+export async function prepareNotifications(employeeId:string, current:()=>boolean): Promise<PreparationResult> {
+  if (Platform.OS === "web") throw new ApiError("PUSH_SETUP_FAILED",0,"Native push unsupported");
+  const assertCurrent=()=>{if(!current())throw new ApiError("CANCELLED",0,"Session changed");};
+  try { await configureNotificationChannels(); } catch { throw new ApiError("PUSH_CHANNEL_FAILED",0,"Channel setup failed"); }
+  assertCurrent();
   const existing = await Notifications.getPermissionsAsync();
   const permission = existing.granted ? existing : await Notifications.requestPermissionsAsync();
-  if (!permission.granted) return "permission-denied";
-  const extras = z.object({ eas: z.object({ projectId: z.string().min(1) }) }).safeParse(Constants.expoConfig?.extra);
+  if (!permission.granted) return {status:"permission-denied"};
+  assertCurrent();
+  const extras = z.object({ eas: z.object({ projectId: z.string().uuid() }) }).safeParse(Constants.expoConfig?.extra);
   const projectId = Constants.easConfig?.projectId ?? (extras.success ? extras.data.eas.projectId : undefined);
-  if (!projectId) return "missing-project";
-  const expoPushToken = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
-  const platform = Platform.OS === "ios" ? "ios" : Platform.OS === "android" ? "android" : null;
-  if (!platform) throw new Error("Native device registration is unsupported on this platform.");
-  await employeeApi.registerDevice({ expoPushToken, platform });
-  return "registered";
+  if (!projectId) return {status:"missing-project"};
+  let devicePushToken:Awaited<ReturnType<typeof Notifications.getDevicePushTokenAsync>>;
+  try { devicePushToken=await Notifications.getDevicePushTokenAsync(); }
+  catch(cause){throw new ApiError(classifyPushTokenFailure(cause),0,"Native token unavailable");}
+  assertCurrent();
+  let expoPushToken:string;
+  try { expoPushToken=(await Notifications.getExpoPushTokenAsync({projectId,devicePushToken})).data; }
+  catch { throw new ApiError("EXPO_PUSH_TOKEN_FAILED",0,"Expo token unavailable"); }
+  assertCurrent();
+  const user=await employeeApi.getMe();
+  if(user.id!==employeeId)throw new ApiError("CANCELLED",0,"Session changed");
+  assertCurrent();
+  const platform=Platform.OS==="ios"?"ios":Platform.OS==="android"?"android":null;
+  if(!platform)throw new ApiError("PUSH_SETUP_FAILED",0,"Unsupported platform");
+  const device=await employeeApi.registerDevice({expoPushToken,platform});
+  assertCurrent();
+  return {status:"registered",device};
 }
 export { Notifications };
