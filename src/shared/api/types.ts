@@ -38,17 +38,15 @@ export const shiftSchema = z.object({
 });
 export type Shift = z.infer<typeof shiftSchema>;
 
-/**
- * Backend v1.8 CallHistoryDto.
- * Table label/floor/area are intentionally absent until backend supports
- * employee-readable location context. Never pretend tableId is a label.
- */
+/** Runtime CallHistoryDto, with nullable location labels from the server. */
 export const callSchema = z.object({
   id: z.string().min(1),
   branchId: z.string().min(1),
   tableId: z.string().min(1),
   tableLabel: z.string().nullable().optional(),
   branchName: z.string().nullable().optional(),
+  floorName: z.string().nullable().optional(),
+  areaName: z.string().nullable().optional(),
   type: departmentSchema,
   deliveryState: z.enum(["queued", "no_staff"]),
   recipientsCount: z.number().int().nonnegative(),
@@ -69,10 +67,14 @@ export type CallPageQuery = {
 };
 
 /** Backend v1.9 device registry omits Expo tokens from every response. */
+export const notificationPreferenceSchema = z.enum(["sound", "vibration", "sound_and_vibration", "disabled"]);
+export type NotificationPreference = z.infer<typeof notificationPreferenceSchema>;
+export const devicePreferenceSchema = z.object({ id: z.string().uuid(), notificationPreference: notificationPreferenceSchema });
 export const pushDeviceSchema = z.object({
   id: z.string().uuid(),
   platform: z.enum(["ios", "android"]),
   isActive: z.boolean(),
+  notificationPreference: notificationPreferenceSchema,
   lastSeenAt: z.string().datetime(),
   createdAt: z.string().datetime(),
 });
@@ -80,10 +82,12 @@ export type PushDevice = z.infer<typeof pushDeviceSchema>;
 export type RegisterDeviceInput = {
   expoPushToken: string;
   platform: "ios" | "android";
+  notificationPreference?: NotificationPreference;
 };
 
 export const restaurantIdentitySchema = z.object({
   id: z.string().min(1), name: z.string(), subdomain: z.string().nullable(),
+  branchMode: z.enum(["single","multi"]), defaultBranchId: z.string().nullable(),
   branding: z.object({
     logoPath: z.string().nullable().optional(),
     logoUrl: z.string().url().refine(value => { try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password; } catch { return false; } }).nullable(),
@@ -110,6 +114,7 @@ export interface EmployeeApi {
   listCalls(query?: CallPageQuery, signal?: AbortSignal): Promise<CallPage>;
   listDevices(): Promise<PushDevice[]>;
   registerDevice(input: RegisterDeviceInput): Promise<PushDevice>;
+  updateDevicePreference(id: string, preference: NotificationPreference): Promise<z.infer<typeof devicePreferenceSchema>>;
   unregisterDevice(id: string): Promise<void>;
   subscribeEvents(callbacks: EmployeeEventCallbacks): () => void;
 }

@@ -62,6 +62,7 @@ describe("backend v1.8 employee DTO contract", () => {
   it("requires delivery fields and never assumes table labels exist", () => {
     expect(callSchema.parse(call)).toMatchObject({ tableId: "table-1", deliveryState: "queued" });
     expect(callSchema.safeParse({ id: "call-1", tableId: "table-1" }).success).toBe(false);
+    expect(callSchema.parse({...call,floorName:"الطابق الأول",areaName:"الصالة"})).toMatchObject({floorName:"الطابق الأول",areaName:"الصالة"});
   });
 
   it("sends optional type and opaque cursor and reads the response envelope", async () => {

@@ -8,7 +8,7 @@ export const colorPalettes = {
     primaryPressed: "#68202D",
     accent: "#FDF1DE",
     text: "#2B1F22",
-    muted: "#77666B",
+    muted: "#726167",
     border: "#EADDDD",
     danger: "#B73E43",
     dangerSurface: "#FFF0F0",

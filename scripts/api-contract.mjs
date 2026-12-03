@@ -16,17 +16,18 @@ const routes = {
   "/api/v1/employee/events": ["get"],
   "/api/v1/employee/devices": ["get", "post"],
   "/api/v1/employee/devices/{id}": ["delete"],
+  "/api/v1/employee/devices/{id}/preferences": ["get","patch"],
 };
 const readJSON = (path) => JSON.parse(readFileSync(path, "utf8"));
 const assert = (test, message) => { if (!test) throw new Error("OpenAPI: " + message); };
 const contractTitle = "Restaurant Employee API — backend runtime extracted slice";
 function validate(doc) {
   assert(doc.openapi?.startsWith("3."), "OpenAPI 3 required");
-  assert(doc.info?.version === "0.12.0", "Backend contract version changed");
+  assert(doc.info?.version === "0.12.4", "Backend contract version changed");
   for (const [path, methods] of Object.entries(routes))
     for (const method of methods) assert(doc.paths?.[path]?.[method], "Missing " + method + " " + path);
   const schemas = doc.components?.schemas ?? {};
-  for (const type of ["LoginDataDto", "LoginResponseDto", "UserDto", "ShiftDto", "CallHistoryDto", "PushDeviceDto", "ApiErrorEnvelope", "AuthenticatedRestaurantIdentityDto", "AuthenticatedRestaurantIdentityResponseDto", "BrandingDto"])
+  for (const type of ["LoginDataDto", "LoginResponseDto", "UserDto", "ShiftDto", "CallHistoryDto", "PushDeviceDto", "DevicePreferenceDto", "PatchNotificationPreferenceDto", "ApiErrorEnvelope", "AuthenticatedRestaurantIdentityDto", "AuthenticatedRestaurantIdentityResponseDto", "BrandingDto"])
     assert(schemas[type], "Missing schema " + type);
   for (const field of ["id", "userId", "branchId", "department", "autoEndAt", "endedAt"])
     assert(schemas.ShiftDto.properties?.[field], "Shift is missing " + field);
@@ -96,7 +97,7 @@ try {
   if (snapshot) validate(snapshot);
   if (fullJson) {
     const full = readJSON(resolve(fullJson));
-    assert(full.info?.version === "0.12.0", "Runtime Swagger version differs, review backend upgrade first");
+    assert(full.info?.version === "0.12.4", "Runtime Swagger version differs, review backend upgrade first");
     const latest = extract(full);
     validate(latest);
     if (operation === "update") {

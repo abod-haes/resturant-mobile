@@ -54,7 +54,8 @@ describe("theme contrast for normal text WCAG AA", () => {
       [color.text, color.background], [color.text, color.surface],
       [color.text, color.surfaceAlt], [color.muted, color.surface],
       [color.muted, color.surfaceAlt], [color.muted, color.background],
-      [color.onPrimary, color.primary],
+      // AppButton uses button / primaryPressed fills; primary is the accent text token.
+      [color.onPrimary, color.button], [color.onPrimary, color.primaryPressed],
       [color.primary, color.accent],
       [color.danger, color.dangerSurface],
       [color.success, color.successSurface],

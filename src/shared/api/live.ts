@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ApiError } from "./errors";
 import { httpClient, validateApiBaseUrl } from "./http/client";
 import { subscribeEmployeeEvents } from "./employee-events";
-import { callSchema, employeeSchema, pageMetaSchema, pushDeviceSchema, sessionSchema, shiftSchema, restaurantIdentitySchema } from "./types";
+import { callSchema, employeeSchema, pageMetaSchema, pushDeviceSchema, devicePreferenceSchema, notificationPreferenceSchema, sessionSchema, shiftSchema, restaurantIdentitySchema } from "./types";
 import type { EmployeeApi, CallPageQuery, LoginInput, ChangePasswordInput } from "./types";
 
 function unwrap<T>(payload: unknown, schema: z.ZodType<T>): T {
@@ -81,6 +81,13 @@ export const liveEmployeeApi: EmployeeApi = {
       onForbidden: (payload) => httpClient.acceptRealtimeForbidden(payload),
     }, callbacks);
     return () => connection.stop();
+  },
+  async updateDevicePreference(id, preference) {
+    if (!z.string().uuid().safeParse(id).success || !notificationPreferenceSchema.safeParse(preference).success)
+      throw new ApiError("VALIDATION_ERROR", 400, "Invalid device preference");
+    const data = unwrap(await httpClient.authorized("PATCH", "/employee/devices/" + encodeURIComponent(id) + "/preferences", { body: { notificationPreference: preference } }), devicePreferenceSchema);
+    if (data.id !== id || data.notificationPreference !== preference) throw new ApiError("INVALID_RESPONSE", 0, "Device preference mismatch");
+    return data;
   },
   async unregisterDevice(id) {
     if (!z.string().uuid().safeParse(id).success)

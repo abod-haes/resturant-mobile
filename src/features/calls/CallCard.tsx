@@ -19,7 +19,7 @@ export function CallCard({ call }: { call: ServiceCall }) {
           <View style={[styles.icon, { backgroundColor: colors.background }]}><BellRing size={19} color={colors.primary} /></View>
           <View style={styles.details}>
             <Text style={[styles.table, { color: colors.text }]}>{call.tableLabel?.trim() ? strings.table + " " + call.tableLabel.trim() : strings.unknownLocation}</Text>
-            <Text style={[styles.meta, { color: colors.muted }]}>{call.type === "hookah" ? strings.hookahShort : strings.waiterShort} · {call.branchName?.trim() || strings.locationUnavailable}</Text>
+            <Text style={[styles.meta, { color: colors.muted }]}>{call.type === "hookah" ? strings.hookahShort : strings.waiterShort} · {[call.branchName,call.floorName,call.areaName].map(value=>value?.trim()).filter(Boolean).join(" · ") || strings.locationUnavailable}</Text>
           </View>
         </View>
         <View style={[styles.timestamp, (narrow || largeText) && styles.stackedTime]}>

@@ -13,11 +13,11 @@ let channelsReady = false;
 export async function configureNotificationChannels(): Promise<void> {
   if (channelsReady) return;
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldPlaySound: true,
+    handleNotification: async notification => ({
+      shouldPlaySound: notification.request.content.data?.notificationPreference !== "vibration" && notification.request.content.data?.notificationPreference !== "disabled",
       shouldSetBadge: false,
-      shouldShowBanner: true,
-      shouldShowList: true,
+      shouldShowBanner: notification.request.content.data?.notificationPreference !== "disabled",
+      shouldShowList: notification.request.content.data?.notificationPreference !== "disabled",
     }),
   });
   if (Platform.OS === "android") {
@@ -25,14 +25,20 @@ export async function configureNotificationChannels(): Promise<void> {
       name: "استدعاءات الغارسون",
       importance: Notifications.AndroidImportance.MAX,
       sound: "waiter.wav",
-      vibrationPattern: [0, 200, 100, 200],
+      enableVibrate: false,
     });
     await Notifications.setNotificationChannelAsync(CALL_CHANNELS.hookah, {
       name: "استدعاءات الأراكيل",
       importance: Notifications.AndroidImportance.MAX,
       sound: "hookah.wav",
-      vibrationPattern: [0, 260, 120, 260],
+      enableVibrate: false,
     });
+    for (const [type, channel] of Object.entries(CALL_CHANNELS)) {
+      const title = type === "waiter" ? "استدعاءات الغارسون" : "استدعاءات الأراكيل";
+      const pattern = type === "waiter" ? [0,200,100,200] : [0,260,120,260];
+      await Notifications.setNotificationChannelAsync(channel + "_vibration", {name:title+" — اهتزاز", importance:Notifications.AndroidImportance.HIGH, sound:null, enableVibrate:true,vibrationPattern:pattern});
+      await Notifications.setNotificationChannelAsync(channel + "_sound_and_vibration", {name:title+" — صوت واهتزاز", importance:Notifications.AndroidImportance.MAX, sound:type+".wav",enableVibrate:true,vibrationPattern:pattern});
+    }
   }
   channelsReady = true;
 }

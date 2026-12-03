@@ -1,28 +1,21 @@
 import { useCallback, useMemo, useState } from "react";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { employeeApi } from "../../shared/api";
 import { employeeKeys } from "../../shared/api/query-keys";
-import { CALLS_PAGE_SIZE, nextCallsCursor, uniqueCalls } from "./model";
+import { CALLS_PAGE_SIZE, uniqueCalls } from "./model";
 
 export function useEmployeeCalls(employeeId: string | undefined) {
   const client = useQueryClient();
   const [manualRefreshing, setManualRefreshing] = useState(false);
-  const query = useInfiniteQuery({
+  const query = useQuery({
     queryKey: employeeKeys.calls(employeeId),
-    initialPageParam: null as string | null,
     enabled: Boolean(employeeId),
-    queryFn: ({ pageParam, signal }) => employeeApi.listCalls({
-      cursor: pageParam,
+    queryFn: ({ signal }) => employeeApi.listCalls({
+      cursor: null,
       limit: CALLS_PAGE_SIZE,
     }, signal),
-    getNextPageParam: nextCallsCursor,
   });
-  const calls = useMemo(() => uniqueCalls(query.data?.pages ?? []), [query.data?.pages]);
-  const { hasNextPage, isFetching, fetchNextPage } = query;
-  const loadMore = useCallback(() => {
-    if (!hasNextPage || isFetching || !employeeId) return;
-    void fetchNextPage();
-  }, [hasNextPage, isFetching, fetchNextPage, employeeId]);
+  const calls = useMemo(() => query.data ? uniqueCalls([query.data]).slice(0, CALLS_PAGE_SIZE) : [], [query.data]);
   const refresh = useCallback(async () => {
     if (!employeeId || manualRefreshing) return;
     setManualRefreshing(true);
@@ -39,6 +32,5 @@ export function useEmployeeCalls(employeeId: string | undefined) {
     calls,
     refreshing: manualRefreshing,
     refresh,
-    loadMore,
   };
 }
