@@ -45,7 +45,7 @@ export async function configureNotificationChannels(): Promise<void> {
   channelsReady = true;
 }
 
-export type PreparationResult = {status:"permission-denied"|"missing-project"} | {status:"registered";device:PushDevice};
+export type PreparationResult = {status:"permission-denied"} | {status:"missing-project"} | {status:"registered";device:PushDevice};
 
 /** Registration requires OS permission, native push credentials, Expo and backend success. */
 export async function prepareNotifications(employeeId:string, current:()=>boolean): Promise<PreparationResult> {
