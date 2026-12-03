@@ -14,8 +14,8 @@ const page = (items: ServiceCall[], nextCursor: string | null, hasMore: boolean)
 });
 
 describe("employee call feed pagination model", () => {
-  it("keeps the assigned-call feed page size at 20", () => {
-    expect(CALLS_PAGE_SIZE).toBe(20);
+  it("keeps the assigned-call feed page size at 10", () => {
+    expect(CALLS_PAGE_SIZE).toBe(10);
   });
   it("treats opaque cursors as provided, and never loops for a broken hasMore", () => {
     expect(nextCallsCursor(page([call("a")], "opaque+/=", true))).toBe("opaque+/=");
