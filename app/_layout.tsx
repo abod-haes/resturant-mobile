@@ -3,6 +3,7 @@ import { useFonts, Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_7
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { HeroUINativeProvider } from "heroui-native/provider";
 import { useState } from "react";
+import { View } from "react-native";
 import { Stack } from "expo-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -24,9 +25,16 @@ function AuthenticatedServices() {
     />
   );
 }
-function EmployeeStatusBar() {
-  const {dark} = useAppTheme();
-  return <StatusBar style={dark ? "light" : "dark"}/>;
+function EmployeeThemedStack() {
+  const { dark, colors } = useAppTheme();
+  return <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <StatusBar style={dark ? "light" : "dark"}/>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="sign-in" />
+      <Stack.Screen name="change-password" />
+    </Stack>
+  </View>;
 }
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold });
@@ -45,14 +53,9 @@ export default function RootLayout() {
         <SessionProvider>
           <RestaurantThemeProvider>
           <QueryLifecycle />
-          <EmployeeStatusBar />
           <FeedbackProvider>
             <AuthenticatedServices />
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="sign-in" />
-              <Stack.Screen name="change-password" />
-            </Stack>
+            <EmployeeThemedStack />
           </FeedbackProvider>
         </RestaurantThemeProvider>
         </SessionProvider>

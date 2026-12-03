@@ -1,5 +1,5 @@
 import { RefreshCw } from "lucide-react-native";
-import { useCallback, useRef } from "react";
+import { useCallback } from "react";
 import type { ReactNode } from "react";
 import { FlatList, RefreshControl, Text, View, Pressable, StyleSheet } from "react-native";
 import type { ListRenderItemInfo } from "react-native";
@@ -7,7 +7,6 @@ import type { ServiceCall } from "../../shared/api";
 import { strings } from "../../shared/config/strings";
 import { spacing, radius, typeScale, useAppTheme } from "../../shared/config/theme";
 import { useAppLayout } from "../../shared/config/useAppLayout";
-import { AppButton } from "../../shared/ui/AppButton";
 import { AppErrorNotice } from "../../shared/ui/AppErrorNotice";
 import { useSession } from "../auth";
 import { ShiftPanel, useShiftActions } from "../shifts";
@@ -22,23 +21,14 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
   const { colors, quietBorder, typography } = useAppTheme();
   const styles = createStyles(typography);
   const layout = useAppLayout();
-  const hasScrolled = useRef(false);
   const shifts = useShiftActions(user?.id);
   const feed = useEmployeeCalls(user?.id);
-  const { refresh: refreshCalls, loadMore } = feed;
+  const { refresh: refreshCalls } = feed;
   const { refresh: refreshShift } = shifts;
 
   const refresh = useCallback(() => {
     void Promise.all([refreshShift(), refreshCalls()]);
   }, [refreshShift, refreshCalls]);
-
-  const loadOnScroll = useCallback(() => {
-    // FlatList may fire onEndReached on mount/when too few items fit.
-    // Require an actual drag, and allow one automatic page per drag.
-    if (!hasScrolled.current) return;
-    hasScrolled.current = false;
-    loadMore();
-  }, [loadMore]);
 
   const renderCall = useCallback(
     ({ item }: ListRenderItemInfo<ServiceCall>) => <CallCard call={item} />, [],
@@ -65,10 +55,6 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
       <View style={styles.sectionHeading}>
         <View style={styles.sectionTitleGroup}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }]}>{strings.callsTitle}</Text>
-          {feed.query.data && <View style={[styles.counter, { backgroundColor: colors.surface, borderColor: quietBorder, borderWidth: 1 }]}>
-            <Text accessibilityLabel={strings.displayedCallsCount + ": " + feed.calls.length}
-              style={[styles.counterText, { color: colors.text }]}>{feed.calls.length}</Text>
-          </View>}
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={strings.refresh} disabled={feed.query.isFetching || shifts.shift.isRefetching} onPress={refresh} style={styles.refresh}>
           <RefreshCw size={16} color={colors.primary} />
@@ -92,20 +78,8 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
 
   const listFooter = (
     <View style={styles.footer}>
-      {feed.calls.length > 0 && feed.query.isFetchNextPageError && (
-        <AppErrorNotice error={feed.query.error} context="calls"
-          onRetry={() => void feed.query.fetchNextPage()} />
-      )}
-      {feed.calls.length > 0 && feed.query.isError && !feed.query.isFetchNextPageError && (
-        <AppErrorNotice error={feed.query.error} context="calls"
-          onRetry={() => void feed.query.refetch()} />
-      )}
-      {feed.query.isFetchingNextPage && <CallCardsSkeleton count={2} />}
-      {feed.query.hasNextPage && !feed.query.isFetchingNextPage && (
-        <AppButton title={strings.more}
-          variant="secondary"
-          disabled={feed.query.isFetching}
-          onPress={feed.loadMore} />
+      {feed.calls.length > 0 && feed.query.isError && (
+        <AppErrorNotice error={feed.query.error} context="calls" onRetry={() => void feed.query.refetch()} />
       )}
       {footer}
     </View>
@@ -129,9 +103,6 @@ export function EmployeeHomeScreen({ footer }: { footer?: ReactNode }) {
           <RefreshControl refreshing={feed.refreshing || shifts.shift.isRefetching}
             onRefresh={refresh} tintColor={colors.primary} colors={[colors.primary]} />
         }
-        onScrollBeginDrag={() => { hasScrolled.current = true; }}
-        onEndReached={loadOnScroll}
-        onEndReachedThreshold={0.35}
         initialNumToRender={8}
         maxToRenderPerBatch={8}
         windowSize={7}
@@ -158,8 +129,6 @@ const createStyles = (typography: import("../../shared/config/theme").AppTypogra
   sectionTitleGroup: { direction: "ltr", flexDirection: "row-reverse", alignItems: "center", flexWrap: "wrap", flexShrink: 1, gap: spacing.sm },
   sectionText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: 3 },
   sectionTitle: { fontSize: typeScale.title, lineHeight: 24, ...typography.semibold, textAlign: "right", flexShrink: 1 },
-  counter: { minWidth: 26, minHeight: 26, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.sm },
-  counterText: { fontSize: typeScale.meta, ...typography.bold },
   refresh: { minHeight: 48, flexDirection: "row-reverse", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.sm },
   refreshText: { fontSize: typeScale.body, ...typography.semibold },
   separator: { height: spacing.md },
