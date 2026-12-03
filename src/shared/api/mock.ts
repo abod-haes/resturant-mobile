@@ -89,6 +89,7 @@ export const mockEmployeeApi: EmployeeApi = {
     const restaurant = mockDb.list("restaurants").find(item => item.id === user.restaurantId);
     if (!restaurant) throw new ApiError("NOT_FOUND", 404, "المطعم غير موجود.");
     return { id: restaurant.id, name: restaurant.name, subdomain: restaurant.slug,
+      branchMode: mockDb.list("branches").filter(item=>item.restaurantId===restaurant.id).length>1 ? "multi" : "single", defaultBranchId:user.branchId??null,
       branding: { logoUrl: null, primaryColor: restaurant.id === "rest-demo" ? "#D4AF37" : "#174C35",
         secondaryColor: "#111111", fontFamily: "cairo" } };
   },

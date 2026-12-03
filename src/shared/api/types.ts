@@ -87,6 +87,7 @@ export type RegisterDeviceInput = {
 
 export const restaurantIdentitySchema = z.object({
   id: z.string().min(1), name: z.string(), subdomain: z.string().nullable(),
+  branchMode: z.enum(["single","multi"]), defaultBranchId: z.string().nullable(),
   branding: z.object({
     logoPath: z.string().nullable().optional(),
     logoUrl: z.string().url().refine(value => { try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password; } catch { return false; } }).nullable(),
